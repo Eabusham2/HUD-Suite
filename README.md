@@ -1,3 +1,5 @@
+<img src="branding/icon.png" alt="HUD Suite icon" width="128" align="right">
+
 # HUD Suite
 
 A Minecraft Bedrock resource pack that lets you resize chat and captions, shows an FPS and CPS counter, and adds a **HUD Editor** button to the pause menu. It works alongside UI Utils and Déesse UI.
