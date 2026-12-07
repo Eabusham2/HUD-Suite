@@ -55,6 +55,9 @@ json.dump({"format_version": 3,
 # ------------------------------------------------------------------ images
 Image.new("RGBA", (16, 16), (255, 255, 255, 255)).save(f"{RP}/textures/ui/hs_box.png")
 for p, tag in ((RP, "HUD"), (BP, "CPS")):
+    if os.path.exists(os.path.join(HERE, "branding", "pack_icon.png")):  # 128x128 render of branding/icon.svg
+        shutil.copyfile(os.path.join(HERE, "branding", "pack_icon.png"), f"{p}/pack_icon.png")
+        continue
     ic = Image.new("RGB", (128, 128), (30, 34, 48)); d = ImageDraw.Draw(ic)
     d.rectangle([6, 6, 121, 121], outline=(120, 200, 255), width=4)
     d.text((40, 52), tag, fill=(235, 235, 235)); d.text((40, 68), VS, fill=(160, 200, 255))

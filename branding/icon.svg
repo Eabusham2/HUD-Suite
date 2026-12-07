@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1F3B2C"/>
+      <stop offset="1" stop-color="#0F1E16"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- FPS and CPS counters -->
+  <rect x="64" y="64" width="176" height="64" rx="14" fill="#000000" opacity="0.45"/>
+  <text x="152" y="108" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="34" font-weight="700" fill="#7CFC9A" text-anchor="middle">FPS 120</text>
+  <rect x="272" y="64" width="176" height="64" rx="14" fill="#000000" opacity="0.45"/>
+  <text x="360" y="108" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="34" font-weight="700" fill="#FFD43B" text-anchor="middle">CPS 12</text>
+  <!-- chat box being resized -->
+  <rect x="64" y="176" width="300" height="196" rx="16" fill="#000000" opacity="0.45"/>
+  <rect x="64" y="176" width="300" height="196" rx="16" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-dasharray="18 12" opacity="0.9"/>
+  <g fill="#FFFFFF">
+    <rect x="88" y="206" width="210" height="16" rx="8" opacity="0.95"/>
+    <rect x="88" y="236" width="160" height="16" rx="8" opacity="0.8"/>
+    <rect x="88" y="266" width="236" height="16" rx="8" opacity="0.65"/>
+    <rect x="88" y="296" width="120" height="16" rx="8" opacity="0.5"/>
+  </g>
+  <!-- resize handles -->
+  <rect x="350" y="258" width="28" height="28" rx="6" fill="#7CFC9A"/>
+  <rect x="200" y="358" width="28" height="28" rx="6" fill="#7CFC9A"/>
+  <rect x="350" y="358" width="28" height="28" rx="6" fill="#7CFC9A"/>
+  <!-- diagonal resize arrow -->
+  <g stroke="#7CFC9A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <line x1="396" y1="404" x2="448" y2="456"/>
+    <polyline points="448,418 448,456 410,456"/>
+  </g>
+</svg>
