@@ -21,7 +21,7 @@ A Minecraft Bedrock resource pack that lets you resize chat and captions, shows 
 Each feature below is written the way it was asked for, followed by how the pack does it.
 
 ### "A GUI that lets me resize chat diagonally, vertically or horizontally, from the top right, top or right"
-Pause → **HUD Editor** shows a fullscreen preview of your chat box. Drag the bar under the box to change its width and the bar beside it to change its height. Change both and the box grows diagonally from its corner.
+Pause → **HUD Editor** shows a fullscreen preview of your chat box. Click a spot on the bar under the box to set its width and on the bar beside it to set its height (5% steps). Change both and the box grows diagonally from its corner.
 
 Bedrock pins the chat at its top-left corner. To resize it without moving it, the right edge sets the width, the bottom edge sets the height, and the bottom-right corner moves when you change both.
 
@@ -29,16 +29,16 @@ Bedrock pins the chat at its top-left corner. To resize it without moving it, th
 Chat stays where the game puts it. The pack only changes its maximum width and height (`$g_chat_max`); its position is never touched.
 
 ### "Corner resize of the chat box and right side width resize and height, EXACTLY like resizing an image or text box in Google Slides, but only from the right side for width"
-The chat preview grows from its top-left corner, like dragging a corner handle in Google Slides. Width is changed from the right side only, and height from the bottom.
+The chat preview grows from its top-left corner, like pulling a corner handle in Google Slides. Width is changed from the right side only, and height from the bottom.
 
 ### "If there's no drag way, have a slider that's parallel with the edge and the select point lines up"
-Bedrock's UI can't report where a drag ended, so each edge has a bar that runs along it. The bar's handle sits on the box's edge, so dragging the handle drags the edge.
+Bedrock's UI can't report where a drag ended, so each edge has a bar that runs along it. The highlighted step on the bar lines up with the box's edge; click another step and the edge moves there.
 
 ### "Captions resize like chat. Captions are bottom right; captions only change width"
-The gold box in the editor is the captions preview, anchored bottom-right like in game. Its bar changes **width only**, and the handle lines up with the box's left edge (`$g_cap_size`).
+The gold box in the editor is the captions preview, anchored bottom-right like in game. Its bar changes **width only** (10% steps) and lines up with the box's left edge (`$g_cap_size`).
 
 ### "Make the resize generate a preview, make the preview box fullscreen, outline the chat and captions"
-The editor fills the whole screen and hides the pause menu while it's open. Chat (blue) and captions (gold) are drawn at their real screen positions with outlines, and they update live as you drag.
+The editor fills the whole screen and hides the pause menu while it's open. Chat (blue) and captions (gold) are drawn at their real screen positions with outlines, and they update as soon as you click a bar.
 
 ![HUD Editor](docs/screenshots/editor.png)
 
@@ -59,7 +59,7 @@ Bedrock never tells a pack where the mouse let go, so the counters move with sli
 **Default** in the editor shows the default layout and the default value of every setting.
 
 ### "Scale text size as an option, with a button to toggle scaling the chat text"
-- **Chat text:** the editor's text slider previews the size (`$g_chat_text`). The on/off switch is `$g_chat_text_custom` in the config file. `true` makes chat use that size, and `false` (the default) keeps the game's own Chat Settings → Font Size.
+- **Chat text:** the editor's text-size buttons preview the size (`$g_chat_text`). The on/off switch is `$g_chat_text_custom` in the config file. `true` makes chat use that size, and `false` (the default) keeps the game's own Chat Settings → Font Size.
 - **FPS/CPS text:** the **FPS size** and **CPS size** sliders in the gear menu (50–300, 100 = normal).
 
 ### "Put the HUD button on the pause menu, as its own menu like Déesse UI, with the coordinate values shown"
@@ -124,7 +124,7 @@ Use `HUDSuite_v3_4_legacy.mcpack`. Chat/captions resize and the HUD Editor are t
 
 ## Known limits
 
-- **No free drag that saves.** Bedrock's UI never reports where something was dragged, so the counters move with sliders and the chat/captions edges use bars.
+- **No free drag that saves.** Bedrock's UI never reports where something was dragged, so the counters move with sliders and the chat/captions edges use click bars.
 - **Screen shape.** The counters are placed for 16:9 / 16:10 screens. On a 4:3 screen (iPad) use the FPS/CPS **move left** sliders to bring them fully on screen.
 - **Packs can't write files.** Nothing in-game can save to the config file, so editor values are copied by hand. The gear menu settings are the one thing the game saves for you.
 - **CPS ceiling.** CPS is counted from arm swings, the same signal other CPS/keystroke packs use. If your game ignores a click while the previous swing is still in its first half, very fast clicking reads about 6 CPS.
