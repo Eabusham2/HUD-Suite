@@ -39,50 +39,6 @@
    }
   ]
  },
- "hud_player_renderer": {
-  "type": "panel",
-  "size": "$g_fc_size",
-  "controls": [
-   {
-    "hud_player": {
-     "type": "custom",
-     "renderer": "hud_player_renderer",
-     "layer": 1,
-     "visible": "$g_fc_show"
-    }
-   }
-  ]
- },
- "centered_gui_elements": {
-  "modifications": [
-   {
-    "control_name": "hud_player_rend_desktop",
-    "operation": "replace",
-    "value": {
-     "hud_player_rend_desktop@hud.hud_player_renderer": {
-      "anchor_from": "$g_fc_anchor",
-      "anchor_to": "$g_fc_anchor",
-      "offset": "$g_fc_offset"
-     }
-    }
-   }
-  ]
- },
- "not_centered_gui_elements": {
-  "modifications": [
-   {
-    "control_name": "hud_player_rend_pocket",
-    "operation": "replace",
-    "value": {
-     "hud_player_rend_pocket@hud.hud_player_renderer": {
-      "anchor_from": "$g_fc_anchor",
-      "anchor_to": "$g_fc_anchor",
-      "offset": "$g_fc_offset"
-     }
-    }
-   }
-  ]
- },
  "hs_layer": {
   "type": "panel",
   "size": [

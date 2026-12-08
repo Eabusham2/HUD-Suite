@@ -47,6 +47,7 @@ jobs:
         run: |
           python tests/test_readout_settings.py
           python tests/test_readout_fps_cps.py
+          python tests/test_readout_fps_cps.py packs/HUDSuite_RP_legacy
           node tests/cps_script/test.mjs
 
       - name: Check committed packs/ match build.py
@@ -86,16 +87,17 @@ jobs:
             echo "::error::Release $TAG already exists. Bump VER in build.py, or run again with 'overwrite' ticked."
             exit 1
           fi
-          MCPACK=$(cd dist && ls *.mcpack); MCADDON=$(cd dist && ls *.mcaddon)
+          MCPACK=$(cd dist && ls *.mcpack | grep -v _legacy); MCADDON=$(cd dist && ls *.mcaddon); LEGACY=$(cd dist && ls *_legacy.mcpack)
           {
             echo "## Downloads"
-            echo "- **$MCPACK**: everything in one resource pack (chat/captions resize, HUD Editor, FPS + CPS)."
-            echo "- **$MCADDON**: the same pack plus an optional behavior pack with a script-counted CPS line."
+            echo "- **$MCPACK**: everything in one resource pack (chat/captions resize, HUD Editor, FPS + CPS). Minecraft 1.21.130 and newer."
+            echo "- **$MCADDON**: the same pack plus an optional behavior pack with a script-counted CPS line (1.26.0 and newer)."
+            echo "- **$LEGACY**: for Minecraft 1.21.100 - 1.21.120 (no gear-menu settings on those versions)."
             echo
             echo "## Install"
             echo "1. Open the file to import it."
             echo "2. Settings → Global Resources: activate **$NAME** and put it above UI Utils / Déesse UI."
-            echo "3. Settings → Video: **Hide Paperdoll** must be off."
+            echo "3. Move or resize FPS and CPS: Settings → Global Resources → HUD Suite → gear icon."
             if [ -n "$EXTRA" ]; then echo; echo "## Notes"; printf '%s\n' "$EXTRA"; fi
             echo
             echo "Full feature list and saving instructions: see the [README](https://github.com/$GITHUB_REPOSITORY#readme)."

@@ -9,20 +9,10 @@
   "30%",
   "100%"
  ],
- "$g_fc_show": true,
- "$g_fc_anchor": "top_left",
- "$g_fc_offset": [
-  15,
-  15
- ],
- "$g_fc_size": [
-  15,
-  15
- ],
  "$g_cnt_anchor": "top_right",
  "$g_cnt_offset": [
   -6,
-  6
+  44
  ],
  "$g_cnt_scale": 0.9
 }

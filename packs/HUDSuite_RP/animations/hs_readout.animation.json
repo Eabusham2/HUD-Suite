@@ -1,30 +1,29 @@
 {
  "format_version": "1.8.0",
  "animations": {
-  "animation.hs.hide_body": {
+  "animation.hs.fps_tf": {
    "loop": true,
    "bones": {
-    "root": {
-     "scale": 0.0001
-    },
-    "body": {
-     "scale": 0.0001
-    },
-    "cape": {
-     "scale": 0.0001
+    "hs_fps": {
+     "position": [
+      "query.get_pack_setting('hs:fps_x') * 1.25",
+      "query.get_pack_setting('hs:fps_y') * 1.25",
+      0
+     ],
+     "scale": "(query.get_pack_setting('hs:fps_size') > 0 ? query.get_pack_setting('hs:fps_size') / 100.0 : 1.0)"
     }
    }
   },
-  "animation.hs.readout_transform": {
+  "animation.hs.cps_tf": {
    "loop": true,
    "bones": {
-    "hs_readout": {
+    "hs_cps": {
      "position": [
-      0,
-      "variable.hs_y",
+      "query.get_pack_setting('hs:cps_x') * 1.25",
+      "query.get_pack_setting('hs:cps_y') * 1.25",
       0
      ],
-     "scale": "variable.hs_size"
+     "scale": "(query.get_pack_setting('hs:cps_size') > 0 ? query.get_pack_setting('hs:cps_size') / 100.0 : 1.0)"
     }
    }
   }

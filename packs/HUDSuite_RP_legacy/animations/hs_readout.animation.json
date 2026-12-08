@@ -1,0 +1,31 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.hs.fps_tf": {
+   "loop": true,
+   "bones": {
+    "hs_fps": {
+     "position": [
+      "0.0 * 1.25",
+      "0.0 * 1.25",
+      0
+     ],
+     "scale": "(100.0 > 0 ? 100.0 / 100.0 : 1.0)"
+    }
+   }
+  },
+  "animation.hs.cps_tf": {
+   "loop": true,
+   "bones": {
+    "hs_cps": {
+     "position": [
+      "0.0 * 1.25",
+      "0.0 * 1.25",
+      0
+     ],
+     "scale": "(100.0 > 0 ? 100.0 / 100.0 : 1.0)"
+    }
+   }
+  }
+ }
+}

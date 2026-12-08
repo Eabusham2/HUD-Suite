@@ -1,30 +1,50 @@
-"""HUD Suite: FPS + CPS readout drawn through the HUD paper doll (no behavior pack needed).
+"""HUD Suite: FPS + CPS readout drawn in the first-person view (resource pack only, no behavior pack).
 
-Technique (as used by Modules-Plus / OpenQuasar, re-implemented from scratch here):
-  * the HUD paper doll renders the local player with variable.is_paperdoll && !query.is_in_ui
-  * in that context only, the player body is hidden and our own readout geometry is drawn
-  * FPS from query.delta_time, clicks from rising edges of variable.attack_time
+How it works
+  * In first person the game draws the local player's own model every frame (that is the hand you see),
+    in camera space. Flat text geometry added to that render stays put on screen, so it can sit at the
+    top right. Only the first-person render draws it: the world, the HUD paper doll, the inventory,
+    pause-menu and main-menu dolls and other players never show it (and keep their normal look).
+  * FPS = 1 / query.delta_time (smoothed); CPS = rising edges of variable.attack_time over the last second.
+    Both run in the player's pre_animation, which the game runs for the real player every frame.
+  * FPS and CPS are two separate models, each with its own position and size from the pack settings.
+  * Pack settings are read only in render controllers and animations. In entity scripts the game
+    rejects them ("pack settings query functions can only be used within an entity-specific context").
 All geometry, font pixels, Molang and render controllers below are original.
 """
 import json, os, re
 from PIL import Image
 
-DOLL = "variable.hs_doll"      # this render is the HUD paper doll
-SHOW = "variable.hs_show"      # ...and the readout is switched on in the pack settings
+FP = "variable.is_first_person"    # draw only in the first-person view
+LEGACY = bool(os.environ.get("HS_LEGACY"))   # True: build for 1.21.100-1.21.120 (no pack settings; defaults baked in)
+
+def _default(name):
+    return next(x for x in SETTINGS if x.get("name") == name)["default"]
+
+def setting_on(name):
+    if LEGACY:
+        return "1.0" if _default(name) else "0.0"
+    return f"query.is_pack_setting_enabled('{name}')"
+
+def setting_num(name):
+    if LEGACY:
+        return str(float(_default(name)))
+    return f"query.get_pack_setting('{name}')"
 
 # ---------------------------------------------------------------- pack settings (gear on the pack; saved per player)
-X_MIN, X_MAX, X_STEP = -60, 60, 10          # left/right: baked into pre-shifted geometries (no animation X mirroring)
+MOVE = 120          # +/- range of the move sliders, in font pixels at 100 % size
 SETTINGS = [
-    {"type": "label", "text": "FPS / CPS readout (drawn by the HUD paper doll). Saved automatically."},
-    {"type": "toggle", "text": "Show FPS / CPS readout", "name": "hs:readout", "default": True},
+    {"type": "label", "text": "FPS and CPS counters (top right, first-person view). Saved automatically."},
     {"type": "toggle", "text": "Show FPS", "name": "hs:show_fps", "default": True},
+    {"type": "slider", "text": "FPS size (100 = normal)", "name": "hs:fps_size", "min": 50, "max": 300, "step": 10, "default": 100},
+    {"type": "slider", "text": "FPS move left / right", "name": "hs:fps_x", "min": -MOVE, "max": MOVE, "step": 2, "default": 0},
+    {"type": "slider", "text": "FPS move down / up", "name": "hs:fps_y", "min": -MOVE, "max": MOVE, "step": 2, "default": 0},
     {"type": "toggle", "text": "Show CPS", "name": "hs:show_cps", "default": True},
-    {"type": "slider", "text": "Text size (%)", "name": "hs:size", "min": 50, "max": 200, "step": 10, "default": 100},
-    {"type": "slider", "text": "Move left / right", "name": "hs:move_x", "min": X_MIN, "max": X_MAX, "step": X_STEP, "default": 0},
-    {"type": "slider", "text": "Move down / up", "name": "hs:move_y", "min": -40, "max": 40, "step": 2, "default": 0},
-    {"type": "label", "text": "Chat, captions and the readout's screen corner: Pause > HUD Editor."},
+    {"type": "slider", "text": "CPS size (100 = normal)", "name": "hs:cps_size", "min": 50, "max": 300, "step": 10, "default": 100},
+    {"type": "slider", "text": "CPS move left / right", "name": "hs:cps_x", "min": -MOVE, "max": MOVE, "step": 2, "default": 0},
+    {"type": "slider", "text": "CPS move down / up", "name": "hs:cps_y", "min": -MOVE, "max": MOVE, "step": 2, "default": 0},
+    {"type": "label", "text": "Chat and captions size: Pause > HUD Editor."},
 ]
-N_GEO = (X_MAX - X_MIN) // X_STEP + 1
 
 # ---------------------------------------------------------------- 5x7 pixel font (original)
 GLYPHS = {
@@ -62,46 +82,59 @@ def font_png(path):
     im.save(path)
 
 
-# ---------------------------------------------------------------- geometry (1 model unit = 1 font pixel)
-ADV = 6                       # glyph advance
-LINE_TOP = {"fps": 24, "cps": 14}   # top edge of each line, model units above the feet
-X0 = -20.5                    # left edge of a 7-glyph line centred on the doll
+# ---------------------------------------------------------------- geometry (camera space of the first-person view)
+# The first-person model is drawn in camera space: +z is straight ahead, +y up. Text is a flat model
+# Z units ahead of the eye; its right edge is X_RIGHT units to the right of the centre line.
+ADV = 6                       # glyph advance, font pixels
+SLOTS = 7                     # "FPS 144" / "CPS  12": label (0-2), gap (3), number right-aligned (4-6)
+PX = 1.25                     # model units per font pixel at 100 %
+Z = 250.0                     # distance ahead of the eye
+X_DIR = 1                     # +x is screen right in the first-person camera space (checked in game)
+X_RIGHT = 280.0               # right edge of both lines: near the right edge on 16:10 / 16:9 screens
+TOP = {"fps": 190.0, "cps": 190.0 - 11 * 1.25}   # top edge of each line (CPS one line under FPS)
 
 
-def glyph_bone(name, ch, slot, line, dx=0):
+def glyph_bone(name, ch, slot, line, parent):
     col = ORDER.index(ch)
-    x = X0 + slot * ADV + dx
-    y = LINE_TOP[line] - GH
-    return {"name": name, "parent": "hs_readout", "pivot": [0, 0, 0], "cubes": [
-        # shadow 1px right / 1px down, slightly behind (camera looks at the north face from -z)
-        {"origin": [x + 1, y - 1, 0.1], "size": [GW, GH, 0], "uv": {"north": {"uv": [col * CELL_W, CELL_H], "uv_size": [GW, GH]}}},
-        {"origin": [x, y, 0], "size": [GW, GH, 0], "uv": {"north": {"uv": [col * CELL_W, 0], "uv_size": [GW, GH]}}}]}
+    # slot 0 is the leftmost glyph; the line ends at X_RIGHT
+    left = X_RIGHT - (SLOTS * ADV - 1 - slot * ADV) * PX          # screen-left edge of this glyph
+    gw, gh = GW * PX, GH * PX
+    if X_DIR == 1:
+        x = left
+    else:                     # mirrored axis: screen-left edge is the larger x
+        x = -(left + gw)
+    y = TOP[line] - gh
+    sh = PX * X_DIR           # shadow: 1 px screen-right / down, slightly further away
+    return {"name": name, "parent": parent, "pivot": [0, 0, 0], "cubes": [
+        {"origin": [x + sh, y - PX, Z + 0.2], "size": [gw, gh, 0], "uv": {"north": {"uv": [col * CELL_W, CELL_H], "uv_size": [GW, GH]}}},
+        {"origin": [x, y, Z], "size": [gw, gh, 0], "uv": {"north": {"uv": [col * CELL_W, 0], "uv_size": [GW, GH]}}}]}
 
 
-def readout_geometry(dx=0, ident="geometry.hs_readout"):
-    # pivot between the two lines, so "Text size" grows the text around its middle
-    bones = [{"name": "hs_readout", "pivot": [dx, 16, 0]}]
-    show = {"fps": "variable.hs_sf", "cps": "variable.hs_sc"}
-    vis = []
-    for line, label in (("fps", "FPS"), ("cps", "CPS")):
-        for i, ch in enumerate(label):
-            bones.append(glyph_bone(f"hs_{line}_l{i}", ch, i, line, dx))
-            vis.append({f"hs_{line}_l{i}": show[line]})
-    # numbers start right after the label (slot 4): one bone set per digit count, so no gaps
-    for line, var, maxlen in (("fps", "variable.hs_fps", 3), ("cps", "variable.hs_cps", 2)):
-        for n in range(1, maxlen + 1):
-            lo, hi = (10 ** (n - 1) if n > 1 else 0), 10 ** n
-            size_ok = f"{var} >= {lo} && {var} < {hi}" if n < maxlen else f"{var} >= {lo}"
-            for k in range(n):
-                place = 10 ** (n - 1 - k)
-                for dgt in range(10):
-                    name = f"hs_{line}_n{n}_p{place}_{dgt}"
-                    bones.append(glyph_bone(name, str(dgt), 4 + k, line, dx))
-                    digit = f"math.mod(math.floor({var} / {place}), 10) == {dgt}" if place > 1 else f"math.mod(math.floor({var}), 10) == {dgt}"
-                    vis.append({name: f"{show[line]} && {size_ok} && {digit}"})
+def line_geometry(line, label, var, maxlen):
+    """One counter = one model. Returns (geometry, part_visibility rules)."""
+    root = f"hs_{line}"
+    right = X_RIGHT * (1 if X_DIR == 1 else -1)
+    # pivot at the line's top-right corner: "size" grows the text towards the screen centre
+    bones = [{"name": root, "pivot": [right, TOP[line], Z]}]
+    show = f"{setting_on('hs:show_' + line)}"
+    vis = [{"*": show}]
+    for i, ch in enumerate(label):
+        bones.append(glyph_bone(f"{root}_l{i}", ch, i, line, root))
+    # number right-aligned in slots 4..6: one bone set per digit count
+    for n in range(1, maxlen + 1):
+        lo, hi = (10 ** (n - 1) if n > 1 else 0), 10 ** n
+        size_ok = f"{var} >= {lo} && {var} < {hi}" if n < maxlen else f"{var} >= {lo}"
+        for k in range(n):
+            place = 10 ** (n - 1 - k)
+            slot = SLOTS - n + k
+            for dgt in range(10):
+                name = f"{root}_n{n}_p{place}_{dgt}"
+                bones.append(glyph_bone(name, str(dgt), slot, line, root))
+                digit = f"math.mod(math.floor({var} / {place}), 10) == {dgt}" if place > 1 else f"math.mod(math.floor({var}), 10) == {dgt}"
+                vis.append({name: f"{show} && {size_ok} && {digit}"})
     geo = {"format_version": "1.12.0", "minecraft:geometry": [{
-        "description": {"identifier": ident, "texture_width": TEX_W, "texture_height": TEX_H,
-                        "visible_bounds_width": 8, "visible_bounds_height": 8, "visible_bounds_offset": [0, 1, 0]},
+        "description": {"identifier": f"geometry.hs_{line}", "texture_width": TEX_W, "texture_height": TEX_H,
+                        "visible_bounds_width": 64, "visible_bounds_height": 64, "visible_bounds_offset": [0, 0, 0]},
         "bones": bones}]}
     return geo, vis
 
@@ -111,21 +144,14 @@ N_CLICKS = 20     # ring of click timestamps -> counts up to 20 CPS
 
 
 def molang():
-    init = ["variable.hs_fps = 0.0;", "variable.hs_fps_s = 60.0;", "variable.hs_fps_t = 0.0;",
-            "variable.hs_prev_at = 0.0;", "variable.hs_cps = 0.0;", "variable.hs_doll = 0.0;", "variable.hs_show = 0.0;",
-            "variable.hs_sf = 1.0;", "variable.hs_sc = 1.0;", "variable.hs_size = 1.0;", "variable.hs_xi = 0.0;", "variable.hs_y = 0.0;"]
+    init = [
+        # Vanilla's player animation controllers read this engine variable; the game leaves it undefined
+        # for some UI copies of the player, which floods the content log. Default it once.
+        "variable.melee_spear_equipped = variable.melee_spear_equipped ?? 0.0;",
+        "variable.hs_fps = 0.0;", "variable.hs_fps_s = 60.0;", "variable.hs_fps_t = 0.0;",
+        "variable.hs_prev_at = 0.0;", "variable.hs_cps = 0.0;"]
     init += [f"variable.hs_c{i} = -10.0;" for i in range(N_CLICKS)]
     pre = [
-        # which render is this? HUD paper doll only (not inventory, pause screen or the world)
-        f"{DOLL} = variable.is_paperdoll && !query.is_in_ui;",
-        # pack settings (read-only, saved per player by the game)
-        f"{SHOW} = {DOLL} && query.is_pack_setting_enabled('hs:readout');",
-        "variable.hs_sf = query.is_pack_setting_enabled('hs:show_fps');",
-        "variable.hs_sc = query.is_pack_setting_enabled('hs:show_cps');",
-        "variable.hs_size = query.get_pack_setting('hs:size');",
-        "variable.hs_size = variable.hs_size > 0 ? variable.hs_size / 100.0 : 1.0;",
-        f"variable.hs_xi = math.clamp(math.round((query.get_pack_setting('hs:move_x') - ({X_MIN})) / {X_STEP}), 0, {N_GEO - 1});",
-        "variable.hs_y = query.get_pack_setting('hs:move_y');",
         # FPS: smoothed 1/frame-time, shown 4x per second
         "variable.hs_dt = math.clamp(query.delta_time, 0.001, 1.0);",
         "variable.hs_fps_s = variable.hs_fps_s + (1.0 / variable.hs_dt - variable.hs_fps_s) * math.min(variable.hs_dt * 4.0, 1.0);",
@@ -168,48 +194,38 @@ def load_jsonc(path):
 
 
 def build(rp, vanilla_entity):
-    os.makedirs(f"{rp}/entity", exist_ok=True); os.makedirs(f"{rp}/models/entity", exist_ok=True)
-    os.makedirs(f"{rp}/render_controllers", exist_ok=True); os.makedirs(f"{rp}/animations", exist_ok=True)
-    os.makedirs(f"{rp}/textures/entity", exist_ok=True)
+    for d in ("entity", "models/entity", "render_controllers", "animations", "textures/entity"):
+        os.makedirs(f"{rp}/{d}", exist_ok=True)
     font_png(f"{rp}/textures/entity/hs_font.png")
-    geos = []
-    for i in range(N_GEO):
-        g, vis = readout_geometry(X_MIN + i * X_STEP, f"geometry.hs_readout_{i}")
-        json.dump(g, open(f"{rp}/models/entity/hs_readout_{i}.geo.json", "w"), separators=(",", ":"))
-        geos.append(g)
-
-    json.dump({"format_version": "1.8.0", "render_controllers": {"controller.render.hs_readout": {
-        "arrays": {"geometries": {"Array.hs_geo": [f"Geometry.hs_readout_{i}" for i in range(N_GEO)]}},
-        "geometry": "Array.hs_geo[variable.hs_xi]", "materials": [{"*": "Material.hs_text"}], "textures": ["Texture.hs_font"],
-        "ignore_lighting": True, "filter_lighting": True,
-        "part_visibility": [{"*": True}] + vis}}}, open(f"{rp}/render_controllers/hs_readout.render_controllers.json", "w"), indent=1)
-
-    # body, armor, held item and cape all hang off "root"/"body": shrink them, only inside the HUD doll
-    json.dump({"format_version": "1.8.0", "animations": {
-        "animation.hs.hide_body": {"loop": True, "bones": {
-            "root": {"scale": 0.0001}, "body": {"scale": 0.0001}, "cape": {"scale": 0.0001}}},
-        # size + up/down from the pack settings (Y and scale are not mirrored, unlike animation X)
-        "animation.hs.readout_transform": {"loop": True, "bones": {
-            "hs_readout": {"position": [0, "variable.hs_y", 0], "scale": "variable.hs_size"}}}}},
-        open(f"{rp}/animations/hs_readout.animation.json", "w"), indent=1)
+    rcs, anims, stats = {}, {}, {}
+    for line, label, var, maxlen in (("fps", "FPS", "variable.hs_fps", 3), ("cps", "CPS", "variable.hs_cps", 2)):
+        g, vis = line_geometry(line, label, var, maxlen)
+        json.dump(g, open(f"{rp}/models/entity/hs_{line}.geo.json", "w"), separators=(",", ":"))
+        rcs[f"controller.render.hs_{line}"] = {
+            "geometry": f"Geometry.hs_{line}", "materials": [{"*": "Material.hs_text"}], "textures": ["Texture.hs_font"],
+            "ignore_lighting": True, "filter_lighting": True, "part_visibility": vis}
+        size = setting_num(f"hs:{line}_size")
+        # move: font pixels -> model units (in this camera space animation X runs the same way as geometry X: checked in game)
+        anims[f"animation.hs.{line}_tf"] = {"loop": True, "bones": {f"hs_{line}": {
+            "position": [f"{setting_num(f'hs:{line}_x')} * {PX * X_DIR}", f"{setting_num(f'hs:{line}_y')} * {PX}", 0],
+            "scale": f"({size} > 0 ? {size} / 100.0 : 1.0)"}}}
+        stats[line] = {"bones": len(g["minecraft:geometry"][0]["bones"]), "vis_rules": len(vis)}
+    json.dump({"format_version": "1.8.0", "render_controllers": rcs},
+              open(f"{rp}/render_controllers/hs_readout.render_controllers.json", "w"), indent=1)
+    json.dump({"format_version": "1.8.0", "animations": anims}, open(f"{rp}/animations/hs_readout.animation.json", "w"), indent=1)
 
     ent = load_jsonc(vanilla_entity)
     d = ent["minecraft:client_entity"]["description"]
     d["materials"]["hs_text"] = "entity_alphatest"
     d["textures"]["hs_font"] = "textures/entity/hs_font"
-    for i in range(N_GEO):
-        d["geometry"][f"hs_readout_{i}"] = f"geometry.hs_readout_{i}"
-    d["animations"]["hs_hide_body"] = "animation.hs.hide_body"
-    d["animations"]["hs_readout_tf"] = "animation.hs.readout_transform"
+    for line in ("fps", "cps"):
+        d["geometry"][f"hs_{line}"] = f"geometry.hs_{line}"
+        d["animations"][f"hs_{line}_tf"] = f"animation.hs.{line}_tf"
     init, pre = molang()
     d["scripts"]["initialize"] = d["scripts"].get("initialize", []) + init
     d["scripts"]["pre_animation"] = d["scripts"].get("pre_animation", []) + pre
-    d["scripts"]["animate"] = d["scripts"].get("animate", []) + [{"hs_hide_body": SHOW}, {"hs_readout_tf": SHOW}]
-    rcs = []
-    for rc in d["render_controllers"]:
-        (k, cond), = rc.items()
-        rcs.append({k: f"({cond}) && !{SHOW}"})
-    rcs.append({"controller.render.hs_readout": SHOW})
-    d["render_controllers"] = rcs
+    d["scripts"]["animate"] = d["scripts"].get("animate", []) + [{"hs_fps_tf": FP}, {"hs_cps_tf": FP}]
+    # vanilla render controllers stay exactly as they are; the counters are added for the first-person view only
+    d["render_controllers"] = d["render_controllers"] + [{"controller.render.hs_fps": FP}, {"controller.render.hs_cps": FP}]
     json.dump(ent, open(f"{rp}/entity/player.entity.json", "w"), indent=1)
-    return {"geometries": N_GEO, "bones_each": len(geos[0]["minecraft:geometry"][0]["bones"]), "vis_rules": len(vis), "init": len(init), "pre": len(pre)}
+    return {**stats, "init": len(init), "pre": len(pre)}

@@ -1,35 +1,32 @@
-HUD SUITE v3.3
+HUD SUITE v3.4
 ==============
+FILES
+ - HUDSuite_v3_4.mcpack         = everything as ONE resource pack (Minecraft 1.21.130 and newer).
+ - HUDSuite_v3_4.mcaddon        = the same pack + an optional script CPS line (behavior pack, 1.26.0+).
+ - HUDSuite_v3_4_legacy.mcpack  = for Minecraft 1.21.100 - 1.21.120 (see LEGACY below).
 INSTALL
- - HUDSuite_v3_3.mcpack   = everything, as ONE resource pack (FPS + CPS included).
- - HUDSuite_v3_3.mcaddon  = the same pack + an optional script CPS line (behavior pack).
  1. Open the file to import it. Older v3.x is replaced automatically; remove v0.x - v2.x.
- 2. Settings > Global Resources: activate "HUD Suite v3.3", put it ABOVE UI Utils / Deese.
- 3. Settings > Video: "Hide Paperdoll" must be OFF (the FPS/CPS readout is drawn by the paper doll).
+ 2. Settings > Global Resources: activate "HUD Suite v3.4", put it ABOVE UI Utils / Deese.
 
-FPS + CPS READOUT (no behavior pack, like Modules+ / OpenQuasar / keystroke packs)
- - Drawn through the HUD paper doll: in that one view the player model is replaced by the text
-   "FPS n / CPS n". Your player looks normal everywhere else (world, inventory, pause screen).
+FPS + CPS COUNTERS (resource pack only, no behavior pack)
+ - Two separate counters at the top right of the screen: FPS on top, CPS under it.
+ - Shown in the first-person view (the normal view while playing). Third person (F5) hides them.
  - FPS = 1 / frame time, smoothed, updated 4x per second.
  - CPS = arm swings started in the last second (hits AND air clicks), up to 20.
-   It counts swings, the same signal keystroke/CPS resource packs use. If your game ignores a click
-   while the previous swing is still in its first half, fast clicking tops out around 6 CPS
-   (the optional script line counts the same swings, so it can't go higher either).
- - IN-GAME SETTINGS (saved automatically, per player):
+ - MOVE / RESIZE (each counter on its own, saved by the game):
    Settings > Global Resources > HUD Suite > gear icon:
-     Show FPS / CPS readout, Show FPS, Show CPS, Text size %, Move left/right, Move down/up.
- - Screen corner: default top-left (where the doll normally is). Pick another corner in
-   Pause > HUD Editor and copy g_fc_anchor / g_fc_offset into the config file (see SAVE),
-   then fine-tune with the Move sliders in the gear menu.
- - "$g_fc_show": false in the config hides the doll area completely.
- - Conflicts: another pack that replaces the player model/animations (player.entity.json) will
+     Show FPS, FPS size %, FPS move left/right, FPS move down/up,
+     Show CPS, CPS size %, CPS move left/right, CPS move down/up.
+   Move down/up below 0 moves a counter lower on the screen.
+ - Conflicts: another pack that replaces the player model (entity/player.entity.json) will
    override this or be overridden by it - whichever is higher in the list wins.
 
 EDITOR: Pause (ESC) > "HUD Editor" (top-left). Click it again to close.
- - Blue box (chat): drag the bar under it = width, the bar beside it = height (drag down = taller).
-   Chat text slider = text size.
- - Gold box (captions): drag the bar under it = width only (the thumb sits on the box's left edge).
- - FPS/CPS: pick a spot in the 3x3 grid (TL..BR); size slider = g_fc_size.
+ - Blue box (chat): click the bar under it = width, the bar beside it = height (lower = taller).
+   The edge of the box lines up with the segment you click.
+   Chat text buttons = text size.
+ - Gold box (captions): click the bar under it = width only (the box's left edge lines up with it).
+   Captions are in the game from 1.26.20; on older versions this box has nothing to resize.
  - Default: shows the default layout and values.
  The panel (top-right) shows the exact value for every setting (names shown without the leading $).
 
@@ -39,34 +36,33 @@ CHAT TEXT SIZE
 CAPTIONS POSITION
  The game has its own setting for it (Settings > captions position: top right / bottom right).
 
-SAVE (same as Nova Client & other resource-pack clients: settings live in a config file)
+SAVE CHAT / CAPTIONS SIZES (settings live in a config file, like other resource-pack clients)
  Open %appdata%\Minecraft Bedrock\users\shared\games\com.mojang\resource_packs\<HUD Suite folder>\ui\_global_variables.json
  and set the values the editor shows:
    "$g_chat_max": ["100%", "50%"]    chat width, max height   (default ["100%", "50%"])
    "$g_chat_text_custom": false      true = use $g_chat_text  (default false = game setting)
    "$g_chat_text": 1.0               chat text size           (default 1.0)
    "$g_cap_size": ["30%", "100%"]    captions width           (default ["30%", "100%"])
-   "$g_fc_show": true                FPS/CPS readout on/off   (default true)
-   "$g_fc_anchor": "top_left"        FPS/CPS spot             (default "top_left")
-   "$g_fc_offset": [15, 15]          FPS/CPS offset           (default [15, 15])
-   "$g_fc_size": [15, 15]            doll frame size          (default [15, 15]; text size is in the gear menu)
    "$g_cnt_anchor" / "$g_cnt_offset" / "$g_cnt_scale"  spot/size of the optional script CPS line
  Restart the game (or re-enter the world). To reset, put the defaults back.
 
 OPTIONAL SCRIPT CPS LINE (.mcaddon only)
- World > Edit > Behavior Packs: add "HUD Suite v3.3 - CPS". It adds a second "CPS n" line counted
+ World > Edit > Behavior Packs: add "HUD Suite v3.4 - CPS". It adds a third line, "CPS n", counted
  by the game's swing event, sent through a hidden title (real titles still show; clicking during
  one can cut it short). Only appears once the script is running. Servers you don't run won't run it.
 
+LEGACY (1.21.100 - 1.21.120)
+ Those versions have no pack settings (gear icon), so the counters use the default spot and size.
+ To move/resize them there, edit animations/hs_readout.animation.json in the pack:
+ the numbers in "position" (x, y) and "scale" of hs_fps / hs_cps.
+
 WHAT SAVES WHERE
- - Gear icon (pack settings): FPS/CPS readout on/off, FPS, CPS, size, left/right, up/down.
-   The game saves these. They reach the player model (where FPS/CPS is drawn) but not the
-   menus/HUD layout, so chat and captions sizes stay in the config file.
- - Config file: chat size, captions size, readout corner, optional chat text override.
+ - Gear icon (pack settings): FPS and CPS show/size/move. The game saves these.
+ - Config file: chat size, captions size, optional chat text override.
 WHAT NO PACK CAN DO
  - Write files from inside the game (players are still asking Mojang for writable pack configs).
- - Free drag that stays: the game never reports where something was dragged, so spots snap.
-COMPAT: UI changes are merge-only (chat max size, captions size, opt-in chat text, paper doll
- spot/size); stacks with UI Utils / Deese.
-CREDITS: title "preserved text" idea from LeGend077/json-ui-examples (MIT). FPS/CPS technique
- studied in Modules+ (Chainsketch) and OpenQuasar; implementation, font and models are original.
+ - Free drag that stays: the game never reports where something was dragged.
+COMPAT: UI changes are merge-only (chat max size, captions size, opt-in chat text); stacks with
+ UI Utils / Deese.
+CREDITS: title "preserved text" idea from LeGend077/json-ui-examples (MIT). Implementation, font
+ and models are original.

@@ -1,0 +1,311 @@
+{
+ "format_version": "1.8.0",
+ "render_controllers": {
+  "controller.render.hs_fps": {
+   "geometry": "Geometry.hs_fps",
+   "materials": [
+    {
+     "*": "Material.hs_text"
+    }
+   ],
+   "textures": [
+    "Texture.hs_font"
+   ],
+   "ignore_lighting": true,
+   "filter_lighting": true,
+   "part_visibility": [
+    {
+     "*": "1.0"
+    },
+    {
+     "hs_fps_n1_p1_0": "1.0 && variable.hs_fps >= 0 && variable.hs_fps < 10 && math.mod(math.floor(variable.hs_fps), 10) == 0"
+    },
+    {
+     "hs_fps_n1_p1_1": "1.0 && variable.hs_fps >= 0 && variable.hs_fps < 10 && math.mod(math.floor(variable.hs_fps), 10) == 1"
+    },
+    {
+     "hs_fps_n1_p1_2": "1.0 && variable.hs_fps >= 0 && variable.hs_fps < 10 && math.mod(math.floor(variable.hs_fps), 10) == 2"
+    },
+    {
+     "hs_fps_n1_p1_3": "1.0 && variable.hs_fps >= 0 && variable.hs_fps < 10 && math.mod(math.floor(variable.hs_fps), 10) == 3"
+    },
+    {
+     "hs_fps_n1_p1_4": "1.0 && variable.hs_fps >= 0 && variable.hs_fps < 10 && math.mod(math.floor(variable.hs_fps), 10) == 4"
+    },
+    {
+     "hs_fps_n1_p1_5": "1.0 && variable.hs_fps >= 0 && variable.hs_fps < 10 && math.mod(math.floor(variable.hs_fps), 10) == 5"
+    },
+    {
+     "hs_fps_n1_p1_6": "1.0 && variable.hs_fps >= 0 && variable.hs_fps < 10 && math.mod(math.floor(variable.hs_fps), 10) == 6"
+    },
+    {
+     "hs_fps_n1_p1_7": "1.0 && variable.hs_fps >= 0 && variable.hs_fps < 10 && math.mod(math.floor(variable.hs_fps), 10) == 7"
+    },
+    {
+     "hs_fps_n1_p1_8": "1.0 && variable.hs_fps >= 0 && variable.hs_fps < 10 && math.mod(math.floor(variable.hs_fps), 10) == 8"
+    },
+    {
+     "hs_fps_n1_p1_9": "1.0 && variable.hs_fps >= 0 && variable.hs_fps < 10 && math.mod(math.floor(variable.hs_fps), 10) == 9"
+    },
+    {
+     "hs_fps_n2_p10_0": "1.0 && variable.hs_fps >= 10 && variable.hs_fps < 100 && math.mod(math.floor(variable.hs_fps / 10), 10) == 0"
+    },
+    {
+     "hs_fps_n2_p10_1": "1.0 && variable.hs_fps >= 10 && variable.hs_fps < 100 && math.mod(math.floor(variable.hs_fps / 10), 10) == 1"
+    },
+    {
+     "hs_fps_n2_p10_2": "1.0 && variable.hs_fps >= 10 && variable.hs_fps < 100 && math.mod(math.floor(variable.hs_fps / 10), 10) == 2"
+    },
+    {
+     "hs_fps_n2_p10_3": "1.0 && variable.hs_fps >= 10 && variable.hs_fps < 100 && math.mod(math.floor(variable.hs_fps / 10), 10) == 3"
+    },
+    {
+     "hs_fps_n2_p10_4": "1.0 && variable.hs_fps >= 10 && variable.hs_fps < 100 && math.mod(math.floor(variable.hs_fps / 10), 10) == 4"
+    },
+    {
+     "hs_fps_n2_p10_5": "1.0 && variable.hs_fps >= 10 && variable.hs_fps < 100 && math.mod(math.floor(variable.hs_fps / 10), 10) == 5"
+    },
+    {
+     "hs_fps_n2_p10_6": "1.0 && variable.hs_fps >= 10 && variable.hs_fps < 100 && math.mod(math.floor(variable.hs_fps / 10), 10) == 6"
+    },
+    {
+     "hs_fps_n2_p10_7": "1.0 && variable.hs_fps >= 10 && variable.hs_fps < 100 && math.mod(math.floor(variable.hs_fps / 10), 10) == 7"
+    },
+    {
+     "hs_fps_n2_p10_8": "1.0 && variable.hs_fps >= 10 && variable.hs_fps < 100 && math.mod(math.floor(variable.hs_fps / 10), 10) == 8"
+    },
+    {
+     "hs_fps_n2_p10_9": "1.0 && variable.hs_fps >= 10 && variable.hs_fps < 100 && math.mod(math.floor(variable.hs_fps / 10), 10) == 9"
+    },
+    {
+     "hs_fps_n2_p1_0": "1.0 && variable.hs_fps >= 10 && variable.hs_fps < 100 && math.mod(math.floor(variable.hs_fps), 10) == 0"
+    },
+    {
+     "hs_fps_n2_p1_1": "1.0 && variable.hs_fps >= 10 && variable.hs_fps < 100 && math.mod(math.floor(variable.hs_fps), 10) == 1"
+    },
+    {
+     "hs_fps_n2_p1_2": "1.0 && variable.hs_fps >= 10 && variable.hs_fps < 100 && math.mod(math.floor(variable.hs_fps), 10) == 2"
+    },
+    {
+     "hs_fps_n2_p1_3": "1.0 && variable.hs_fps >= 10 && variable.hs_fps < 100 && math.mod(math.floor(variable.hs_fps), 10) == 3"
+    },
+    {
+     "hs_fps_n2_p1_4": "1.0 && variable.hs_fps >= 10 && variable.hs_fps < 100 && math.mod(math.floor(variable.hs_fps), 10) == 4"
+    },
+    {
+     "hs_fps_n2_p1_5": "1.0 && variable.hs_fps >= 10 && variable.hs_fps < 100 && math.mod(math.floor(variable.hs_fps), 10) == 5"
+    },
+    {
+     "hs_fps_n2_p1_6": "1.0 && variable.hs_fps >= 10 && variable.hs_fps < 100 && math.mod(math.floor(variable.hs_fps), 10) == 6"
+    },
+    {
+     "hs_fps_n2_p1_7": "1.0 && variable.hs_fps >= 10 && variable.hs_fps < 100 && math.mod(math.floor(variable.hs_fps), 10) == 7"
+    },
+    {
+     "hs_fps_n2_p1_8": "1.0 && variable.hs_fps >= 10 && variable.hs_fps < 100 && math.mod(math.floor(variable.hs_fps), 10) == 8"
+    },
+    {
+     "hs_fps_n2_p1_9": "1.0 && variable.hs_fps >= 10 && variable.hs_fps < 100 && math.mod(math.floor(variable.hs_fps), 10) == 9"
+    },
+    {
+     "hs_fps_n3_p100_0": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps / 100), 10) == 0"
+    },
+    {
+     "hs_fps_n3_p100_1": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps / 100), 10) == 1"
+    },
+    {
+     "hs_fps_n3_p100_2": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps / 100), 10) == 2"
+    },
+    {
+     "hs_fps_n3_p100_3": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps / 100), 10) == 3"
+    },
+    {
+     "hs_fps_n3_p100_4": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps / 100), 10) == 4"
+    },
+    {
+     "hs_fps_n3_p100_5": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps / 100), 10) == 5"
+    },
+    {
+     "hs_fps_n3_p100_6": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps / 100), 10) == 6"
+    },
+    {
+     "hs_fps_n3_p100_7": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps / 100), 10) == 7"
+    },
+    {
+     "hs_fps_n3_p100_8": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps / 100), 10) == 8"
+    },
+    {
+     "hs_fps_n3_p100_9": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps / 100), 10) == 9"
+    },
+    {
+     "hs_fps_n3_p10_0": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps / 10), 10) == 0"
+    },
+    {
+     "hs_fps_n3_p10_1": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps / 10), 10) == 1"
+    },
+    {
+     "hs_fps_n3_p10_2": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps / 10), 10) == 2"
+    },
+    {
+     "hs_fps_n3_p10_3": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps / 10), 10) == 3"
+    },
+    {
+     "hs_fps_n3_p10_4": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps / 10), 10) == 4"
+    },
+    {
+     "hs_fps_n3_p10_5": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps / 10), 10) == 5"
+    },
+    {
+     "hs_fps_n3_p10_6": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps / 10), 10) == 6"
+    },
+    {
+     "hs_fps_n3_p10_7": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps / 10), 10) == 7"
+    },
+    {
+     "hs_fps_n3_p10_8": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps / 10), 10) == 8"
+    },
+    {
+     "hs_fps_n3_p10_9": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps / 10), 10) == 9"
+    },
+    {
+     "hs_fps_n3_p1_0": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps), 10) == 0"
+    },
+    {
+     "hs_fps_n3_p1_1": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps), 10) == 1"
+    },
+    {
+     "hs_fps_n3_p1_2": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps), 10) == 2"
+    },
+    {
+     "hs_fps_n3_p1_3": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps), 10) == 3"
+    },
+    {
+     "hs_fps_n3_p1_4": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps), 10) == 4"
+    },
+    {
+     "hs_fps_n3_p1_5": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps), 10) == 5"
+    },
+    {
+     "hs_fps_n3_p1_6": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps), 10) == 6"
+    },
+    {
+     "hs_fps_n3_p1_7": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps), 10) == 7"
+    },
+    {
+     "hs_fps_n3_p1_8": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps), 10) == 8"
+    },
+    {
+     "hs_fps_n3_p1_9": "1.0 && variable.hs_fps >= 100 && math.mod(math.floor(variable.hs_fps), 10) == 9"
+    }
+   ]
+  },
+  "controller.render.hs_cps": {
+   "geometry": "Geometry.hs_cps",
+   "materials": [
+    {
+     "*": "Material.hs_text"
+    }
+   ],
+   "textures": [
+    "Texture.hs_font"
+   ],
+   "ignore_lighting": true,
+   "filter_lighting": true,
+   "part_visibility": [
+    {
+     "*": "1.0"
+    },
+    {
+     "hs_cps_n1_p1_0": "1.0 && variable.hs_cps >= 0 && variable.hs_cps < 10 && math.mod(math.floor(variable.hs_cps), 10) == 0"
+    },
+    {
+     "hs_cps_n1_p1_1": "1.0 && variable.hs_cps >= 0 && variable.hs_cps < 10 && math.mod(math.floor(variable.hs_cps), 10) == 1"
+    },
+    {
+     "hs_cps_n1_p1_2": "1.0 && variable.hs_cps >= 0 && variable.hs_cps < 10 && math.mod(math.floor(variable.hs_cps), 10) == 2"
+    },
+    {
+     "hs_cps_n1_p1_3": "1.0 && variable.hs_cps >= 0 && variable.hs_cps < 10 && math.mod(math.floor(variable.hs_cps), 10) == 3"
+    },
+    {
+     "hs_cps_n1_p1_4": "1.0 && variable.hs_cps >= 0 && variable.hs_cps < 10 && math.mod(math.floor(variable.hs_cps), 10) == 4"
+    },
+    {
+     "hs_cps_n1_p1_5": "1.0 && variable.hs_cps >= 0 && variable.hs_cps < 10 && math.mod(math.floor(variable.hs_cps), 10) == 5"
+    },
+    {
+     "hs_cps_n1_p1_6": "1.0 && variable.hs_cps >= 0 && variable.hs_cps < 10 && math.mod(math.floor(variable.hs_cps), 10) == 6"
+    },
+    {
+     "hs_cps_n1_p1_7": "1.0 && variable.hs_cps >= 0 && variable.hs_cps < 10 && math.mod(math.floor(variable.hs_cps), 10) == 7"
+    },
+    {
+     "hs_cps_n1_p1_8": "1.0 && variable.hs_cps >= 0 && variable.hs_cps < 10 && math.mod(math.floor(variable.hs_cps), 10) == 8"
+    },
+    {
+     "hs_cps_n1_p1_9": "1.0 && variable.hs_cps >= 0 && variable.hs_cps < 10 && math.mod(math.floor(variable.hs_cps), 10) == 9"
+    },
+    {
+     "hs_cps_n2_p10_0": "1.0 && variable.hs_cps >= 10 && math.mod(math.floor(variable.hs_cps / 10), 10) == 0"
+    },
+    {
+     "hs_cps_n2_p10_1": "1.0 && variable.hs_cps >= 10 && math.mod(math.floor(variable.hs_cps / 10), 10) == 1"
+    },
+    {
+     "hs_cps_n2_p10_2": "1.0 && variable.hs_cps >= 10 && math.mod(math.floor(variable.hs_cps / 10), 10) == 2"
+    },
+    {
+     "hs_cps_n2_p10_3": "1.0 && variable.hs_cps >= 10 && math.mod(math.floor(variable.hs_cps / 10), 10) == 3"
+    },
+    {
+     "hs_cps_n2_p10_4": "1.0 && variable.hs_cps >= 10 && math.mod(math.floor(variable.hs_cps / 10), 10) == 4"
+    },
+    {
+     "hs_cps_n2_p10_5": "1.0 && variable.hs_cps >= 10 && math.mod(math.floor(variable.hs_cps / 10), 10) == 5"
+    },
+    {
+     "hs_cps_n2_p10_6": "1.0 && variable.hs_cps >= 10 && math.mod(math.floor(variable.hs_cps / 10), 10) == 6"
+    },
+    {
+     "hs_cps_n2_p10_7": "1.0 && variable.hs_cps >= 10 && math.mod(math.floor(variable.hs_cps / 10), 10) == 7"
+    },
+    {
+     "hs_cps_n2_p10_8": "1.0 && variable.hs_cps >= 10 && math.mod(math.floor(variable.hs_cps / 10), 10) == 8"
+    },
+    {
+     "hs_cps_n2_p10_9": "1.0 && variable.hs_cps >= 10 && math.mod(math.floor(variable.hs_cps / 10), 10) == 9"
+    },
+    {
+     "hs_cps_n2_p1_0": "1.0 && variable.hs_cps >= 10 && math.mod(math.floor(variable.hs_cps), 10) == 0"
+    },
+    {
+     "hs_cps_n2_p1_1": "1.0 && variable.hs_cps >= 10 && math.mod(math.floor(variable.hs_cps), 10) == 1"
+    },
+    {
+     "hs_cps_n2_p1_2": "1.0 && variable.hs_cps >= 10 && math.mod(math.floor(variable.hs_cps), 10) == 2"
+    },
+    {
+     "hs_cps_n2_p1_3": "1.0 && variable.hs_cps >= 10 && math.mod(math.floor(variable.hs_cps), 10) == 3"
+    },
+    {
+     "hs_cps_n2_p1_4": "1.0 && variable.hs_cps >= 10 && math.mod(math.floor(variable.hs_cps), 10) == 4"
+    },
+    {
+     "hs_cps_n2_p1_5": "1.0 && variable.hs_cps >= 10 && math.mod(math.floor(variable.hs_cps), 10) == 5"
+    },
+    {
+     "hs_cps_n2_p1_6": "1.0 && variable.hs_cps >= 10 && math.mod(math.floor(variable.hs_cps), 10) == 6"
+    },
+    {
+     "hs_cps_n2_p1_7": "1.0 && variable.hs_cps >= 10 && math.mod(math.floor(variable.hs_cps), 10) == 7"
+    },
+    {
+     "hs_cps_n2_p1_8": "1.0 && variable.hs_cps >= 10 && math.mod(math.floor(variable.hs_cps), 10) == 8"
+    },
+    {
+     "hs_cps_n2_p1_9": "1.0 && variable.hs_cps >= 10 && math.mod(math.floor(variable.hs_cps), 10) == 9"
+    }
+   ]
+  }
+ }
+}

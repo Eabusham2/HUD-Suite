@@ -18,19 +18,8 @@
    "geometry": {
     "default": "geometry.humanoid.custom",
     "cape": "geometry.cape",
-    "hs_readout_0": "geometry.hs_readout_0",
-    "hs_readout_1": "geometry.hs_readout_1",
-    "hs_readout_2": "geometry.hs_readout_2",
-    "hs_readout_3": "geometry.hs_readout_3",
-    "hs_readout_4": "geometry.hs_readout_4",
-    "hs_readout_5": "geometry.hs_readout_5",
-    "hs_readout_6": "geometry.hs_readout_6",
-    "hs_readout_7": "geometry.hs_readout_7",
-    "hs_readout_8": "geometry.hs_readout_8",
-    "hs_readout_9": "geometry.hs_readout_9",
-    "hs_readout_10": "geometry.hs_readout_10",
-    "hs_readout_11": "geometry.hs_readout_11",
-    "hs_readout_12": "geometry.hs_readout_12"
+    "hs_fps": "geometry.hs_fps",
+    "hs_cps": "geometry.hs_cps"
    },
    "scripts": {
     "scale": "0.9375",
@@ -39,18 +28,12 @@
      "variable.is_blinking = 0.0;",
      "variable.last_blink_time = 0.0;",
      "variable.hand_bob = 0.0;",
+     "variable.melee_spear_equipped = variable.melee_spear_equipped ?? 0.0;",
      "variable.hs_fps = 0.0;",
      "variable.hs_fps_s = 60.0;",
      "variable.hs_fps_t = 0.0;",
      "variable.hs_prev_at = 0.0;",
      "variable.hs_cps = 0.0;",
-     "variable.hs_doll = 0.0;",
-     "variable.hs_show = 0.0;",
-     "variable.hs_sf = 1.0;",
-     "variable.hs_sc = 1.0;",
-     "variable.hs_size = 1.0;",
-     "variable.hs_xi = 0.0;",
-     "variable.hs_y = 0.0;",
      "variable.hs_c0 = -10.0;",
      "variable.hs_c1 = -10.0;",
      "variable.hs_c2 = -10.0;",
@@ -84,14 +67,6 @@
      "variable.map_angle = math.clamp(1 - variable.player_x_rotation / 45.1, 0.0, 1.0);",
      "variable.item_use_normalized = query.main_hand_item_use_duration / query.main_hand_item_max_duration;",
      "variable.riding_y_offset = query.is_riding_any_entity_of_type('minecraft:minecart', 'minecraft:boat', 'minecraft:chest_boat', 'minecraft:strider') ? -3.0 : 0.0;",
-     "variable.hs_doll = variable.is_paperdoll && !query.is_in_ui;",
-     "variable.hs_show = variable.hs_doll && query.is_pack_setting_enabled('hs:readout');",
-     "variable.hs_sf = query.is_pack_setting_enabled('hs:show_fps');",
-     "variable.hs_sc = query.is_pack_setting_enabled('hs:show_cps');",
-     "variable.hs_size = query.get_pack_setting('hs:size');",
-     "variable.hs_size = variable.hs_size > 0 ? variable.hs_size / 100.0 : 1.0;",
-     "variable.hs_xi = math.clamp(math.round((query.get_pack_setting('hs:move_x') - (-60)) / 10), 0, 12);",
-     "variable.hs_y = query.get_pack_setting('hs:move_y');",
      "variable.hs_dt = math.clamp(query.delta_time, 0.001, 1.0);",
      "variable.hs_fps_s = variable.hs_fps_s + (1.0 / variable.hs_dt - variable.hs_fps_s) * math.min(variable.hs_dt * 4.0, 1.0);",
      "variable.hs_upd = (query.life_time - variable.hs_fps_t) >= 0.25 || query.life_time < variable.hs_fps_t;",
@@ -124,10 +99,10 @@
     "animate": [
      "root",
      {
-      "hs_hide_body": "variable.hs_show"
+      "hs_fps_tf": "variable.is_first_person"
      },
      {
-      "hs_readout_tf": "variable.hs_show"
+      "hs_cps_tf": "variable.is_first_person"
      }
     ],
     "variables": {
@@ -213,27 +188,30 @@
     "third_person_melee_spear_hold": "animation.humanoid.melee_spear_hold",
     "third_person_melee_spear_attack": "animation.player.melee_spear_attack",
     "third_person_melee_spear_controller": "controller.animation.player.melee_spear",
-    "hs_hide_body": "animation.hs.hide_body",
-    "hs_readout_tf": "animation.hs.readout_transform"
+    "hs_fps_tf": "animation.hs.fps_tf",
+    "hs_cps_tf": "animation.hs.cps_tf"
    },
    "render_controllers": [
     {
-     "controller.render.player.first_person_spectator": "(variable.is_first_person && query.is_spectator) && !variable.hs_show"
+     "controller.render.player.first_person_spectator": "variable.is_first_person && query.is_spectator"
     },
     {
-     "controller.render.player.third_person_spectator": "(!variable.is_first_person && !variable.map_face_icon && query.is_spectator) && !variable.hs_show"
+     "controller.render.player.third_person_spectator": "!variable.is_first_person && !variable.map_face_icon && query.is_spectator"
     },
     {
-     "controller.render.player.first_person": "(variable.is_first_person && !query.is_spectator) && !variable.hs_show"
+     "controller.render.player.first_person": "variable.is_first_person && !query.is_spectator"
     },
     {
-     "controller.render.player.third_person": "(!variable.is_first_person && !variable.map_face_icon && !query.is_spectator) && !variable.hs_show"
+     "controller.render.player.third_person": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator"
     },
     {
-     "controller.render.player.map": "(variable.map_face_icon) && !variable.hs_show"
+     "controller.render.player.map": "variable.map_face_icon"
     },
     {
-     "controller.render.hs_readout": "variable.hs_show"
+     "controller.render.hs_fps": "variable.is_first_person"
+    },
+    {
+     "controller.render.hs_cps": "variable.is_first_person"
     }
    ],
    "enable_attachables": true
