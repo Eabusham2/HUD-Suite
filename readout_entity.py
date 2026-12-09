@@ -83,8 +83,10 @@ def font_png(path):
 
 
 # ---------------------------------------------------------------- geometry (camera space of the first-person view)
-# The first-person model is drawn in camera space: +z is straight ahead, +y up. Text is a flat model
-# Z units ahead of the eye; its right edge is X_RIGHT units to the right of the centre line.
+# Text is a flat model Z units ahead of the eye (+z ahead, +y up); its right edge is X_RIGHT units to the right of
+# the centre line. The first-person model itself is not locked to the camera: vanilla turns the "body" bone by the
+# look direction (query.target_x/y_rotation) to keep the arms in view. The counters hang off their own bone, CAM,
+# turned exactly like vanilla's body (same pivot, same rotation), so they stay fixed on screen when you look around.
 ADV = 6                       # glyph advance, font pixels
 SLOTS = 7                     # "FPS 144" / "CPS  12": label (0-2), gap (3), number right-aligned (4-6)
 PX = 1.25                     # model units per font pixel at 100 %
@@ -92,6 +94,21 @@ Z = 250.0                     # distance ahead of the eye
 X_DIR = 1                     # +x is screen right in the first-person camera space (checked in game)
 X_RIGHT = 280.0               # right edge of both lines: near the right edge on 16:10 / 16:9 screens
 TOP = {"fps": 190.0, "cps": 190.0 - 11 * 1.25}   # top edge of each line (CPS one line under FPS)
+CAM = "hs_cam"                # camera-locked parent bone of both counters
+CAM_PIVOT = [0.0, 24.0, 0.0]  # vanilla humanoid body pivot: where the first-person camera sits in this space
+# Third person (F5) has no first-person model, so the counters are placed in front of the real camera instead:
+# CAM3 turns with the camera around the eye, and CAM is moved back to where the camera is and shrunk so the text
+# sits TP_Z units in front of it at the same on-screen size and place as in first person.
+CAM3 = "hs_cam3"              # turns with the camera (yaw)
+CAM3P = "hs_cam3p"            # then tilts with it (pitch), about the turned frame's own axis
+UNITS = 16 / 0.9375           # model units per block (the player model is drawn at 0.9375 scale)
+EYE_BLOCKS = 1.62             # player eye height
+EYE_Y = EYE_BLOCKS * UNITS
+TP_Z = 8.0                    # third person: text distance in front of the camera, model units
+TP_EXTRA = 5.2                # third person: the camera sits this many model units further back than computed (measured in game)
+# only YOUR player: query.is_local_player reads 0 for players (measured in game). Your own player is the only one that is
+# ever drawn in first person, in the inventory or as the HUD paper doll; hs_mine remembers that.
+TP = "!variable.is_first_person && variable.hs_mine && !variable.is_paperdoll && !query.is_in_ui && !variable.map_face_icon"
 
 
 def glyph_bone(name, ch, slot, line, parent):
@@ -115,7 +132,9 @@ def line_geometry(line, label, var, maxlen):
     root = f"hs_{line}"
     right = X_RIGHT * (1 if X_DIR == 1 else -1)
     # pivot at the line's top-right corner: "size" grows the text towards the screen centre
-    bones = [{"name": root, "pivot": [right, TOP[line], Z]}]
+    bones = [{"name": CAM3, "pivot": [0.0, EYE_Y, 0.0]}, {"name": CAM3P, "parent": CAM3, "pivot": [0.0, EYE_Y, 0.0]},
+             {"name": CAM, "parent": CAM3P, "pivot": CAM_PIVOT},
+             {"name": root, "parent": CAM, "pivot": [right, TOP[line], Z]}]
     show = f"{setting_on('hs:show_' + line)}"
     vis = [{"*": show}]
     for i, ch in enumerate(label):
@@ -149,10 +168,11 @@ def molang():
         # for some UI copies of the player, which floods the content log. Default it once.
         "variable.melee_spear_equipped = variable.melee_spear_equipped ?? 0.0;",
         "variable.hs_fps = 0.0;", "variable.hs_fps_s = 60.0;", "variable.hs_fps_t = 0.0;",
-        "variable.hs_prev_at = 0.0;", "variable.hs_cps = 0.0;"]
+        "variable.hs_prev_at = 0.0;", "variable.hs_cps = 0.0;", "variable.hs_mine = 0.0;"]
     init += [f"variable.hs_c{i} = -10.0;" for i in range(N_CLICKS)]
     pre = [
         # FPS: smoothed 1/frame-time, shown 4x per second
+        "variable.hs_mine = variable.hs_mine || variable.is_first_person || variable.is_paperdoll || query.is_in_ui;",
         "variable.hs_dt = math.clamp(query.delta_time, 0.001, 1.0);",
         "variable.hs_fps_s = variable.hs_fps_s + (1.0 / variable.hs_dt - variable.hs_fps_s) * math.min(variable.hs_dt * 4.0, 1.0);",
         "variable.hs_upd = (query.life_time - variable.hs_fps_t) >= 0.25 || query.life_time < variable.hs_fps_t;",
@@ -210,6 +230,22 @@ def build(rp, vanilla_entity):
             "position": [f"{setting_num(f'hs:{line}_x')} * {PX * X_DIR}", f"{setting_num(f'hs:{line}_y')} * {PX}", 0],
             "scale": f"({size} > 0 ? {size} / 100.0 : 1.0)"}}}
         stats[line] = {"bones": len(g["minecraft:geometry"][0]["bones"]), "vis_rules": len(vis)}
+    # lock both counters to the camera: the same rotation vanilla's first_person.base_pose gives the body bone
+    anims["animation.hs.cam"] = {"loop": True, "bones": {CAM: {
+        "rotation": ["query.target_x_rotation", "query.target_y_rotation", 0.0]}}}
+    # third person: camera direction relative to the body, and how far the camera is behind (or in front of) the eye.
+    yaw = "(math.mod(query.camera_rotation(1) - query.body_y_rotation + 900.0, 360.0) - 180.0)"
+    pitch = "query.camera_rotation(0)"
+    # camera distance from the feet (query.distance_from_camera read ~0.4 for your own player in game, so use the
+    # range query), then solve for the eye-to-camera distance along the view direction
+    df = "(query.camera_distance_range_lerp(0.0, 100.0) * 100.0)"
+    de = (f"((-{EYE_BLOCKS} * math.sin({pitch}) + math.sqrt(math.max(math.pow({df}, 2.0)"
+          f" - math.pow({EYE_BLOCKS} * math.cos({pitch}), 2.0), 0.0))) * {UNITS:.4f} + {TP_EXTRA})")
+    anims["animation.hs.cam_tp"] = {"loop": True, "bones": {
+        # the first-person frame looks along +z; a third-person player model faces -z, so turn 180 to face the camera's way
+        CAM3: {"rotation": [0.0, f"{yaw} + 180.0", 0.0]},
+        CAM3P: {"rotation": [pitch, 0.0, 0.0]},
+        CAM: {"position": [0.0, EYE_Y - CAM_PIVOT[1], f"-{de}"], "scale": TP_Z / Z}}}
     json.dump({"format_version": "1.8.0", "render_controllers": rcs},
               open(f"{rp}/render_controllers/hs_readout.render_controllers.json", "w"), indent=1)
     json.dump({"format_version": "1.8.0", "animations": anims}, open(f"{rp}/animations/hs_readout.animation.json", "w"), indent=1)
@@ -221,11 +257,13 @@ def build(rp, vanilla_entity):
     for line in ("fps", "cps"):
         d["geometry"][f"hs_{line}"] = f"geometry.hs_{line}"
         d["animations"][f"hs_{line}_tf"] = f"animation.hs.{line}_tf"
+    d["animations"]["hs_cam"] = "animation.hs.cam"
+    d["animations"]["hs_cam_tp"] = "animation.hs.cam_tp"
     init, pre = molang()
     d["scripts"]["initialize"] = d["scripts"].get("initialize", []) + init
     d["scripts"]["pre_animation"] = d["scripts"].get("pre_animation", []) + pre
-    d["scripts"]["animate"] = d["scripts"].get("animate", []) + [{"hs_fps_tf": FP}, {"hs_cps_tf": FP}]
+    d["scripts"]["animate"] = d["scripts"].get("animate", []) + [{"hs_cam": FP}, {"hs_cam_tp": TP}, {"hs_fps_tf": f"{FP} || ({TP})"}, {"hs_cps_tf": f"{FP} || ({TP})"}]
     # vanilla render controllers stay exactly as they are; the counters are added for the first-person view only
-    d["render_controllers"] = d["render_controllers"] + [{"controller.render.hs_fps": FP}, {"controller.render.hs_cps": FP}]
+    d["render_controllers"] = d["render_controllers"] + [{"controller.render.hs_fps": f"{FP} || ({TP})"}, {"controller.render.hs_cps": f"{FP} || ({TP})"}]
     json.dump(ent, open(f"{rp}/entity/player.entity.json", "w"), indent=1)
     return {**stats, "init": len(init), "pre": len(pre)}

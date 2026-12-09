@@ -1,10 +1,23 @@
 name: Release
 
-# Actions tab -> "Release" -> Run workflow.
-# Builds the .mcpack / .mcaddon from source (build.py), runs the tests, then publishes a GitHub release
-# tagged with the version in build.py (VER = [major, minor, patch]).
+# Runs on every push to main that touches the pack sources, and from the Actions tab ("Run workflow").
+# Builds the .mcpack / .mcaddon from source (build.py) and runs the tests every time.
+# Publishes a GitHub release tagged with the version in build.py (VER = [major, minor, patch]) only when
+# that version has not been released yet, so to ship a new release: bump VER, run build.py, commit to main.
+# Optional CurseForge upload: add the repo secret CURSEFORGE_TOKEN and the repo variable CURSEFORGE_ID.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - build.py
+      - readout_entity.py
+      - requirements.txt
+      - branding/**
+      - vanilla/**
+      - packs/**
+      - tests/**
+      - .github/workflows/release.yml
   workflow_dispatch:
     inputs:
       notes:
@@ -29,7 +42,9 @@ concurrency:
 
 jobs:
   release:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
 
@@ -70,6 +85,7 @@ jobs:
           path: dist/*
 
       - name: Publish release
+        id: release
         if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -77,14 +93,26 @@ jobs:
           NAME: ${{ steps.ver.outputs.name }}
           EXTRA: ${{ inputs.notes }}
           OVERWRITE: ${{ inputs.overwrite }}
+          EVENT: ${{ github.event_name }}
         run: |
-          if gh release view "$TAG" > /dev/null 2>&1; then
+          set -euo pipefail
+          releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft == false) | .tag_name')
+          if grep -Fxq "$TAG" <<< "$releases"; then
             if [ "$OVERWRITE" = "true" ]; then
               gh release upload "$TAG" dist/* --clobber
               echo "Replaced the files on the existing release $TAG."
               exit 0
             fi
+            if [ "$EVENT" = "push" ]; then
+              echo "::notice::$TAG is already released, so this push only built and tested. Bump VER in build.py to release."
+              exit 0
+            fi
             echo "::error::Release $TAG already exists. Bump VER in build.py, or run again with 'overwrite' ticked."
+            exit 1
+          fi
+          latest=$(printf '%s\n' "$releases" | sed -nE '/^v[0-9]+\.[0-9]+\.[0-9]+$/p' | sort -V | tail -1)
+          if [[ -n "$latest" && "$(printf '%s\n' "$latest" "$TAG" | sort -V | tail -1)" != "$TAG" ]]; then
+            echo "::error::$TAG is older than $latest. Increase VER in build.py."
             exit 1
           fi
           MCPACK=$(cd dist && ls *.mcpack | grep -v _legacy); MCADDON=$(cd dist && ls *.mcaddon); LEGACY=$(cd dist && ls *_legacy.mcpack)
@@ -104,4 +132,48 @@ jobs:
             echo
             echo "_Built from source by the Release workflow (commit ${GITHUB_SHA::7})._"
           } > notes.md
-          gh release create "$TAG" dist/* --title "$NAME" --notes-file notes.md --target "$GITHUB_SHA"
+          gh release create "$TAG" dist/* --title "$NAME" --notes-file notes.md --target "$GITHUB_SHA" --latest
+          echo "created=true" >> "$GITHUB_OUTPUT"
+          echo "mcpack=$MCPACK" >> "$GITHUB_OUTPUT"
+          echo "mcaddon=$MCADDON" >> "$GITHUB_OUTPUT"
+          echo "legacy=$LEGACY" >> "$GITHUB_OUTPUT"
+
+      - name: Upload to CurseForge
+        if: ${{ steps.release.outputs.created == 'true' && vars.CURSEFORGE_ID != '' }}
+        continue-on-error: true
+        env:
+          CF_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          CF_ID: ${{ vars.CURSEFORGE_ID }}
+          CF_VERSIONS: ${{ vars.CF_GAME_VERSIONS }}
+          NAME: ${{ steps.ver.outputs.name }}
+          MCPACK: ${{ steps.release.outputs.mcpack }}
+          MCADDON: ${{ steps.release.outputs.mcaddon }}
+          LEGACY: ${{ steps.release.outputs.legacy }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CF_TOKEN" ]; then
+            echo "::notice::No CURSEFORGE_TOKEN secret, so the CurseForge upload was skipped."
+            exit 0
+          fi
+          API=https://minecraft-bedrock.curseforge.com/api
+          curl -fsS -H "X-Api-Token: $CF_TOKEN" "$API/game/versions" > cf_versions.json
+          # CF_GAME_VERSIONS (repo variable, optional): comma-separated CurseForge version names to tag the file with.
+          # Without it the file is tagged with the newest version CurseForge lists.
+          if [ -n "$CF_VERSIONS" ]; then
+            ids=$(jq -c --arg names "$CF_VERSIONS" '($names | split(",") | map(gsub("^ +| +$"; ""))) as $n | [.[] | select(.name as $v | $n | index($v)) | .id]' cf_versions.json)
+          else
+            ids=$(jq -c '[max_by(.id) | .id]' cf_versions.json)
+          fi
+          [ "$ids" != "[]" ] || { echo "::warning::No matching CurseForge game version, upload the files by hand."; exit 1; }
+          sed -n '/^## Downloads/,$p' notes.md > cf_notes.md
+          upload() {  # file, display name, extra metadata
+            jq -n --rawfile log cf_notes.md --argjson ids "$ids" --arg name "$2" --argjson extra "$3" \
+              '{changelog: $log, changelogType: "markdown", displayName: $name, gameVersions: $ids, releaseType: "release"} + $extra
+               | if has("parentFileID") then del(.gameVersions) else . end' > meta.json
+            curl -fsS -H "X-Api-Token: $CF_TOKEN" -F "metadata=<meta.json" -F "file=@dist/$1" "$API/projects/$CF_ID/upload-file" | jq -r .id
+          }
+          main=$(upload "$MCPACK" "$NAME" '{}')
+          echo "Main file $main"
+          upload "$MCADDON" "$NAME (with CPS behavior pack)" "{\"parentFileID\": $main}"
+          upload "$LEGACY" "$NAME (1.21.100 - 1.21.120)" "{\"parentFileID\": $main}"
+          echo "::notice::Uploaded $NAME to CurseForge project $CF_ID."

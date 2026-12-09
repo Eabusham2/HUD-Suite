@@ -22,15 +22,17 @@ def check(c, msg):
 def done():
     sys.exit(0 if ok else 1)
 
-def make_env(first_person=1, paper=0, ui=0, settings=None):
+def make_env(first_person=1, paper=0, ui=0, settings=None, local=1):
+    # local: your own player (has been in first person this session); other players never are
     st = dict(DEFAULTS, **(settings or {}))
-    q = {"query.life_time": 0.0, "query.delta_time": 1 / 60, "query.is_in_ui": ui, "query.is_spectator": 0,
+    q = {"query.life_time": 0.0, "query.delta_time": 1 / 60, "query.is_in_ui": ui, "query.is_spectator": 0, "query.is_local_player": local, "query.distance_from_camera": 0.4 if local else 6.0,
          "query.get_pack_setting": lambda n: 0.0 if isinstance(st.get(n), bool) else float(st.get(n, 0)),
          "query.is_pack_setting_enabled": lambda n: float(bool(st.get(n, False)))}
     e = Env(q)
     e.vars.update({"variable.is_paperdoll": paper, "variable.is_first_person": first_person,
                    "variable.map_face_icon": 0, "variable.attack_time": 0})
     for s in MINE_INIT: e.run(s)
+    if local: e.vars["variable.hs_mine"] = 1   # your player was drawn in first person / the inventory earlier
     for s in MINE_PRE: e.run(s)
     return e
 

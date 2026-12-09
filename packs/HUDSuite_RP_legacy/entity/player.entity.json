@@ -34,6 +34,7 @@
      "variable.hs_fps_t = 0.0;",
      "variable.hs_prev_at = 0.0;",
      "variable.hs_cps = 0.0;",
+     "variable.hs_mine = 0.0;",
      "variable.hs_c0 = -10.0;",
      "variable.hs_c1 = -10.0;",
      "variable.hs_c2 = -10.0;",
@@ -67,6 +68,7 @@
      "variable.map_angle = math.clamp(1 - variable.player_x_rotation / 45.1, 0.0, 1.0);",
      "variable.item_use_normalized = query.main_hand_item_use_duration / query.main_hand_item_max_duration;",
      "variable.riding_y_offset = query.is_riding_any_entity_of_type('minecraft:minecart', 'minecraft:boat', 'minecraft:chest_boat', 'minecraft:strider') ? -3.0 : 0.0;",
+     "variable.hs_mine = variable.hs_mine || variable.is_first_person || variable.is_paperdoll || query.is_in_ui;",
      "variable.hs_dt = math.clamp(query.delta_time, 0.001, 1.0);",
      "variable.hs_fps_s = variable.hs_fps_s + (1.0 / variable.hs_dt - variable.hs_fps_s) * math.min(variable.hs_dt * 4.0, 1.0);",
      "variable.hs_upd = (query.life_time - variable.hs_fps_t) >= 0.25 || query.life_time < variable.hs_fps_t;",
@@ -99,10 +101,16 @@
     "animate": [
      "root",
      {
-      "hs_fps_tf": "variable.is_first_person"
+      "hs_cam": "variable.is_first_person"
      },
      {
-      "hs_cps_tf": "variable.is_first_person"
+      "hs_cam_tp": "!variable.is_first_person && variable.hs_mine && !variable.is_paperdoll && !query.is_in_ui && !variable.map_face_icon"
+     },
+     {
+      "hs_fps_tf": "variable.is_first_person || (!variable.is_first_person && variable.hs_mine && !variable.is_paperdoll && !query.is_in_ui && !variable.map_face_icon)"
+     },
+     {
+      "hs_cps_tf": "variable.is_first_person || (!variable.is_first_person && variable.hs_mine && !variable.is_paperdoll && !query.is_in_ui && !variable.map_face_icon)"
      }
     ]
    },
@@ -170,7 +178,9 @@
     "holding_heavy_core": "animation.player.holding_heavy_core",
     "riding.root": "animation.player.riding.root",
     "hs_fps_tf": "animation.hs.fps_tf",
-    "hs_cps_tf": "animation.hs.cps_tf"
+    "hs_cps_tf": "animation.hs.cps_tf",
+    "hs_cam": "animation.hs.cam",
+    "hs_cam_tp": "animation.hs.cam_tp"
    },
    "render_controllers": [
     {
@@ -189,10 +199,10 @@
      "controller.render.player.map": "variable.map_face_icon"
     },
     {
-     "controller.render.hs_fps": "variable.is_first_person"
+     "controller.render.hs_fps": "variable.is_first_person || (!variable.is_first_person && variable.hs_mine && !variable.is_paperdoll && !query.is_in_ui && !variable.map_face_icon)"
     },
     {
-     "controller.render.hs_cps": "variable.is_first_person"
+     "controller.render.hs_cps": "variable.is_first_person || (!variable.is_first_person && variable.hs_mine && !variable.is_paperdoll && !query.is_in_ui && !variable.map_face_icon)"
     }
    ],
    "enable_attachables": true

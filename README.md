@@ -46,7 +46,15 @@ The editor fills the whole screen and hides the pause menu while it's open. Chat
 - **FPS**: worked out from the game's frame time, smoothed and updated 4 times a second.
 - **CPS**: arm swings started in the last second, counting hits and air clicks, up to 20.
 
-Both sit at the top right of the screen, FPS on top and CPS under it. They're drawn in the first-person view (the normal view while you play), so they work with the resource pack alone and need no behavior pack. Third person (F5) hides them, and your player looks normal everywhere: the paper doll, inventory, pause menu and other players' screens. The `.mcaddon` adds an optional extra CPS line that the game's script engine counts.
+Both sit at the top right of the screen, FPS on top and CPS under it. They work with the resource pack alone and need no behavior pack. The `.mcaddon` adds an optional extra CPS line that the game's script engine counts.
+
+### "The counters should be static UI elements, always in that area, in all 3 camera views"
+The counters are locked to the camera, so they stay in the same top-right spot when you look around, walk, sprint or swing, and they don't trail behind or float. They show in first person, third person back and third person front (F5), in the same place and at the same size in all three. Only you see them: the paper doll, inventory, pause menu and other players' screens show a normal player.
+
+![The counters in the same spot in first person, third person back and third person front](docs/screenshots/counters-all-views.png)
+
+### "Hand and leg movement should always work"
+The pack keeps the game's own arm and leg animations. Older builds copied an outdated vanilla player file, so on new game versions your first-person arm didn't swing when you hit or clicked. The pack is now built from the current vanilla file (and from the matching older file for the legacy pack), so the arm swings, the legs walk and the item in your hand moves the way the game does it.
 
 ### "Each counter individually movable and resizable, and editable to be lower"
 FPS and CPS are two separate counters. Each has its own **Show**, **size**, **move left / right** and **move down / up** slider in the pack's settings: **Settings → Global Resources → HUD Suite → gear icon**. Moving a slider moves only that counter, the game saves it, and you see the change as soon as you go back in game. Move down / up below 0 puts a counter lower on the screen. Size grows a counter from its top-right corner, so it stays in the corner.
@@ -128,7 +136,8 @@ Use `HUDSuite_v3_4_legacy.mcpack`. Chat/captions resize and the HUD Editor are t
 - **Screen shape.** The counters are placed for 16:9 / 16:10 screens. On a 4:3 screen (iPad) use the FPS/CPS **move left** sliders to bring them fully on screen.
 - **Packs can't write files.** Nothing in-game can save to the config file, so editor values are copied by hand. The gear menu settings are the one thing the game saves for you.
 - **CPS ceiling.** CPS is counted from arm swings, the same signal other CPS/keystroke packs use. If your game ignores a click while the previous swing is still in its first half, very fast clicking reads about 6 CPS.
-- **First person only.** The counters are drawn with your first-person hand, so third person (F5) hides them. A pack that also replaces `player.entity.json` will conflict, and whichever pack is higher in the list wins.
+- **Not a real HUD element.** The game gives the HUD no FPS or CPS value, so the counters are drawn by the player model and pinned to the camera. They show once the game has drawn your player in first person, the inventory or the paper doll (right away in normal play). A pack that also replaces `player.entity.json` will conflict, and whichever pack is higher in the list wins.
+- **Chat and captions sizes can't be in the gear menu.** The game only lets the player model read the gear-menu settings. The chat box and captions are HUD layout, which can't read them, so their sizes are set in the HUD Editor and kept in the config file (see [Saving](#saving)).
 - **Script CPS line** only runs in worlds where you can add behavior packs, not on servers you don't run.
 
 ## Build from source
@@ -140,19 +149,19 @@ pip install -r requirements.txt   # Pillow (pinned)
 python build.py          # -> packs/HUDSuite_RP, packs/HUDSuite_RP_legacy, packs/HUDSuite_BP, dist/*.mcpack, dist/*.mcaddon
 ```
 
-`build.py` patches the vanilla `player.entity.json`. It downloads it once from [Mojang/bedrock-samples](https://github.com/Mojang/bedrock-samples) into `vanilla/`: v1.26.60.5 for the main pack (the file is identical from 1.21.130 to 1.26.60) and v1.21.120.4 for the legacy pack.
+`build.py` patches the vanilla `player.entity.json`. It downloads it once from [Mojang/bedrock-samples](https://github.com/Mojang/bedrock-samples) into `vanilla/`: v1.26.70.3 for the main pack (1.21.130 and newer use its first-person swing variable) and v1.21.120.4 for the legacy pack.
 
 | File | Purpose |
 |---|---|
 | `build.py` | manifests and pack settings, HUD overrides, pause-menu HUD Editor, config defaults, CPS script, checks, packaging |
-| `readout_entity.py` | FPS/CPS counters: pixel font, one first-person model per counter, render controllers, move/size animations, Molang |
+| `readout_entity.py` | FPS/CPS counters: pixel font, one camera-pinned model per counter (first and third person), render controllers, move/size animations, Molang |
 | `tests/` | Molang interpreter + readout tests, CPS script test |
-| `.github/workflows/release.yml` | builds from source, tests, and publishes a release (see [Releasing](#releasing)) |
+| `.github/workflows/release.yml` | on every push to main: builds from source and tests; publishes a release when the version is new (see [Releasing](#releasing)) |
 
 ## Tests
 
 ```
-python tests/test_readout_settings.py   # where counters draw; FPS/CPS each: show, size, move; top right, FPS above CPS
+python tests/test_readout_settings.py   # where counters draw (all 3 views, only you); FPS/CPS each: show, size, move; arm swing kept
 python tests/test_readout_fps_cps.py    # FPS 30-240, CPS 1-20, drop to 0, digit rendering
 node   tests/cps_script/test.mjs        # behavior pack CPS script against a mock @minecraft/server
 python tests/check_packs_in_sync.py     # after build.py: committed packs/ matches the source
@@ -160,12 +169,18 @@ python tests/check_packs_in_sync.py     # after build.py: committed packs/ match
 
 ## Releasing
 
-Releases are built from source by GitHub Actions:
+Releases are automatic. Every push to `main` that changes the pack runs the **Release** workflow, which builds the `.mcpack`, `.mcaddon` and legacy `.mcpack` from source and runs the tests. If the version in `build.py` hasn't been released yet, it also publishes a release tagged `v<version>` with the files attached and marks it as the latest.
 
-1. Set the new version in `build.py` (`VER = [major, minor, patch]`), then run `python build.py` and commit `packs/`.
-2. Go to **Actions → Release → Run workflow**.
+To ship a new version:
 
-The workflow builds the `.mcpack`, `.mcaddon` and legacy `.mcpack` from source, runs the tests, and publishes a release tagged `v<version>` with the files attached. It has three options:
+1. Set the new version in `build.py` (`VER = [major, minor, patch]`), then run `python build.py`.
+2. Commit and push to `main`, `packs/` included.
+
+A push that keeps the same version only builds and tests. A version older than the latest release is refused.
+
+**CurseForge (optional):** add the repo secret `CURSEFORGE_TOKEN` (from CurseForge → API Tokens) and the repo variable `CURSEFORGE_ID` (the project ID). Each new release is then uploaded to CurseForge too: the `.mcpack` as the main file, the `.mcaddon` and legacy `.mcpack` as additional files. The repo variable `CF_GAME_VERSIONS` (comma-separated CurseForge version names) picks the game versions to tag; without it the newest one is used.
+
+You can also run it by hand from **Actions → Release → Run workflow**, with three options:
 
 - **notes**: extra text added to the release notes.
 - **overwrite**: if that version is already released, replace its files.
@@ -184,5 +199,5 @@ The workflow builds the `.mcpack`, `.mcaddon` and legacy `.mcpack` from source, 
 
 `hud-suite`, `minecraft`, `minecraft-bedrock`, `resource-pack`, `behavior-pack`, `mcpack`,
 `mcaddon`, `hud`, `hud-editor`, `json-ui`, `molang`, `fps-counter`,
-`cps-counter`, `chat-resize`, `caption-resize`, `text-scaling`, `pause-menu`, `first-person`, `ui-settings`, `ui-utils`, `deesse-ui`, `global-resources`, `manual-configuration`,
+`cps-counter`, `chat-resize`, `caption-resize`, `text-scaling`, `pause-menu`, `first-person`, `third-person`, `ui-settings`, `ui-utils`, `deesse-ui`, `global-resources`, `manual-configuration`,
 `minecraft-scripting`, `python`, `pillow`, `pixel-font`, `render-controller`, `pack-generator`

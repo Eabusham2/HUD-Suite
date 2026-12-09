@@ -16,11 +16,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUTDIR = os.path.join(HERE, "dist")
 BUILD = os.path.join(HERE, "packs")   # generated pack source (committed)
 SAMPLES = "https://raw.githubusercontent.com/Mojang/bedrock-samples/{}/resource_pack/entity/player.entity.json"
-# The player entity is the same file in 1.21.130 ... 1.26.60 (checked tag by tag); 1.21.100 - 1.21.120 lack the spear animations.
-VANILLA = os.path.join(HERE, "vanilla", "player.entity.json")               # v1.26.60.5 (= v1.21.130.3)
-VANILLA_LEGACY = os.path.join(HERE, "vanilla", "player.entity.legacy.json")  # v1.21.120.4 (= v1.21.100.6)
-for path, commit in ((VANILLA, "15701fa9c13923f12662984c32c124327e40e3d3"),
-                     (VANILLA_LEGACY, "091dbd3ff9cf3c4205eb3c53ba4a673374b08472")):
+# The pack replaces the player entity file, so it must match what the game ships. Checked against the files inside
+# the game itself (1.26.65: vanilla_1.21.130 layer): since 1.21.130 the game sets variable.first_person_item_rotation_factor,
+# which the first-person swing reads. bedrock-samples before v1.26.70.3 still had the old name, and copying that
+# stopped the arm from swinging. v1.26.70.3 matches the game and adds a few map/photo lines that older versions ignore.
+# 1.21.100 - 1.21.120 (legacy pack) use the old name, which the 1.21.120.4 sample has.
+VANILLA_COMMIT = "8f675ac1018d3c170a8cc1027421275c7867ad2b"          # v1.26.70.3
+VANILLA_LEGACY_COMMIT = "091dbd3ff9cf3c4205eb3c53ba4a673374b08472"   # v1.21.120.4 (= v1.21.100.6)
+# the cached copy is named after its commit, so changing a commit above always downloads the new file
+VANILLA = os.path.join(HERE, "vanilla", f"player.entity.{VANILLA_COMMIT[:10]}.json")
+VANILLA_LEGACY = os.path.join(HERE, "vanilla", f"player.entity.{VANILLA_LEGACY_COMMIT[:10]}.json")
+for path, commit in ((VANILLA, VANILLA_COMMIT), (VANILLA_LEGACY, VANILLA_LEGACY_COMMIT)):
     if not os.path.exists(path):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         print("downloading", SAMPLES.format(commit))
