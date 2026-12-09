@@ -1,7 +1,37 @@
 {
  "namespace": "hud",
  "chat_panel": {
-  "max_size": "$g_chat_max"
+  "max_size": "$g_chat_max",
+  "controls": [
+   {
+    "hs_chat_move": {
+     "type": "panel",
+     "size": [
+      "100%",
+      "100%c"
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": "$g_chat_offset",
+     "controls": [
+      {
+       "stack_panel": {
+        "type": "stack_panel",
+        "anchor_from": "bottom_left",
+        "anchor_to": "bottom_left",
+        "factory": {
+         "name": "chat_item_factory",
+         "max_children_size": 50,
+         "control_ids": {
+          "chat_item": "chat_item@hud.chat_grid_item"
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
  },
  "chat_label": {
   "variables": [
@@ -13,6 +43,9 @@
  },
  "subtitle_container_content": {
   "size": "$g_cap_size"
+ },
+ "subtitle_panel": {
+  "offset": "$g_cap_offset"
  },
  "hud_title_text": {
   "bindings": [
@@ -36,6 +69,46 @@
       "hs_layer@hud.hs_layer": {}
      }
     ]
+   }
+  ]
+ },
+ "hud_content": {
+  "modifications": [
+   {
+    "array_name": "controls",
+    "operation": "insert_back",
+    "value": [
+     {
+      "hs_counters@hud.hs_counters": {}
+     }
+    ]
+   }
+  ]
+ },
+ "hs_counters": {
+  "type": "panel",
+  "size": [
+   "100%",
+   "100%"
+  ],
+  "layer": 30,
+  "controls": [
+   {
+    "hs_counters_view": {
+     "type": "custom",
+     "renderer": "live_player_renderer",
+     "size": [
+      1.0,
+      1.0
+     ],
+     "layer": 30,
+     "anchor_from": "top_right",
+     "anchor_to": "top_right",
+     "offset": [
+      40.0,
+      0.0
+     ]
+    }
    }
   ]
  },

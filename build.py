@@ -39,7 +39,7 @@ for d in (f"{RP}/ui", f"{RP}/textures/ui", f"{BP}/scripts"):
 # Fixed UUIDs: future versions update this pack in place instead of piling up copies.
 NS = uuid.UUID("6f1c2a52-3b0e-4f4e-9d6a-1d2b3c4d5e6f")
 U = lambda n: str(uuid.UUID(bytes=uuid.uuid5(NS, n).bytes, version=4))  # deterministic, v4 format
-VER = [3, 4, 0]
+VER = [3, 5, 0]
 VSTR = ".".join(map(str, VER))          # manifest v3 uses SemVer strings
 VS = f"v{VER[0]}.{VER[1]}"
 TAG = f"v{VER[0]}_{VER[1]}"
@@ -49,7 +49,7 @@ MARKER = "hscps:"
 AUTHORS = {"authors": ["HUD Suite"]}
 json.dump({"format_version": 3,
   "header": {"name": f"HUD Suite {VS}", "uuid": U("rp-header"), "version": VSTR, "min_engine_version": "1.21.130",
-    "description": "FPS + CPS counters (top right), chat/captions resize, Pause > HUD Editor. Gear icon = move/resize FPS and CPS."},
+    "description": "FPS + CPS counters on the HUD, chat and captions size and position, Pause > HUD Editor. Gear icon = show, size and move FPS and CPS."},
   "modules": [{"type": "resources", "uuid": U("rp-module"), "version": VSTR}],
   "settings": readout_entity.SETTINGS,
   "metadata": AUTHORS},
@@ -75,8 +75,11 @@ for p, tag in ((RP, "HUD"), (BP, "CPS")):
     ic.save(f"{p}/pack_icon.png")
 
 # ------------------------------------------------------------------ config (defaults = vanilla)
-CONFIG = {"$g_chat_max": ["100%", "50%"], "$g_chat_text_custom": False, "$g_chat_text": 1.0, "$g_cap_size": ["30%", "100%"],
+CONFIG = {"$g_chat_max": ["100%", "50%"], "$g_chat_offset": [0, 0], "$g_chat_text_custom": False, "$g_chat_text": 1.0,
+          "$g_cap_size": ["30%", "100%"], "$g_cap_offset": [0, 0],
           "$g_cnt_anchor": "top_right", "$g_cnt_offset": [-6, 44], "$g_cnt_scale": 0.9}
+if os.environ.get("HS_CAL"):   # calibration build: chat and captions visibly moved
+    CONFIG["$g_chat_offset"], CONFIG["$g_cap_offset"] = [80, 40], [-80, 30]
 json.dump(CONFIG, open(f"{RP}/ui/_global_variables.json", "w"), indent=1)
 
 # ------------------------------------------------------------------ real HUD
@@ -104,22 +107,41 @@ def cps_label(name, have_data):
     return {name: {"type": "label", "text": "#text" if have_data else "-", "localize": False, "shadow": True,
         "color": [0.6, 0.9, 1], "font_scale_factor": "$g_cnt_scale", "bindings": b}}
 
+# FPS + CPS: a live view of your own player (see readout_entity.py for the layout). It only draws inside
+# hud_content (in a panel added to root_panel it draws nothing: checked in game).
+COUNTERS = {"type": "custom", "renderer": "live_player_renderer", "size": [readout_entity.CTRL, readout_entity.CTRL], "layer": 30,
+            "anchor_from": "top_right", "anchor_to": "top_right", "offset": readout_entity.CTRL_OFFSET}
+if os.environ.get("HS_CAL2"):   # calibration: same layout around the middle of the screen
+    COUNTERS = {**COUNTERS, "anchor_from": "center", "anchor_to": "center"}
+
 hud = {
   "namespace": "hud",
   # Merge-only overrides: everything else about chat/captions stays as vanilla or as UI Utils/Deese set it.
-  "chat_panel": {"max_size": "$g_chat_max"},   # vanilla size stays; max_size clamps width + height
+  # vanilla size stays; max_size clamps width + height. chat_panel sits in a stack panel, which ignores offsets, so the
+  # messages are moved one level down: the same message list as vanilla, inside a panel that carries the offset.
+  "chat_panel": {"max_size": "$g_chat_max", "controls": [{"hs_chat_move": {
+      "type": "panel", "size": ["100%", "100%c"], "anchor_from": "top_left", "anchor_to": "top_left", "offset": "$g_chat_offset",
+      "controls": [{"stack_panel": {"type": "stack_panel", "anchor_from": "bottom_left", "anchor_to": "bottom_left",
+          "factory": {"name": "chat_item_factory", "max_children_size": 50, "control_ids": {"chat_item": "chat_item@hud.chat_grid_item"}}}}]}}]},
   # Chat text: the game's own Chat Settings > Font Size drives $chat_font_scale_factor.
   # Only replace it when the user opts in, so that setting keeps working by default.
   "chat_label": {"variables": [{"requires": "$g_chat_text_custom", "$chat_font_scale_factor": "$g_chat_text"}]},
   "subtitle_container_content": {"size": "$g_cap_size"},
+  "subtitle_panel": {"offset": "$g_cap_offset"},   # moves captions from where the game puts them (its own top/bottom setting still works)
   # Hide the vanilla title only while it carries the CPS marker.
   "hud_title_text": {"bindings": [
       {"binding_name": "#hud_title_text_string"},
       {"binding_type": "view", "source_property_name": f"((#hud_title_text_string - '{MARKER}') = #hud_title_text_string)", "target_property_name": "#visible"}]},
   "root_panel": {"modifications": [{"array_name": "controls", "operation": "insert_back",
       "value": [{"hs_layer@hud.hs_layer": {}}]}]},
+  # FPS + CPS: a live view of your own player (readout_entity.py) placed so the counters, which hang far below the
+  # model's feet, land at the top right of the screen and the body lands off screen.
+  "hud_content": {"modifications": [{"array_name": "controls", "operation": "insert_back",
+      "value": [{"hs_counters@hud.hs_counters": {}}]}]},
+  "hs_counters": {"type": "panel", "size": ["100%", "100%"], "layer": 30, "controls": [{"hs_counters_view": COUNTERS}]},
   "hs_layer": {"type": "panel", "size": ["100%", "100%"], "layer": 100, "controls": [
     cps_data("hs_cps_data"),   # always-visible parent, as in the MIT example
+
     # optional behavior-pack CPS line: only appears once the script has sent a value
     {"hs_counter": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", "100%cm"],
       "anchor_from": "$g_cnt_anchor", "anchor_to": "$g_cnt_anchor", "offset": "$g_cnt_offset",
@@ -178,7 +200,7 @@ chat_box = {"chat_box": {"type": "panel", "size": ["100%", "100%"], "anchor_from
                 "anchor_from": "top_left", "anchor_to": "top_left", "offset": [3, 2], "bindings": [vis_tog(f"tx_{i}")]}}
     for i, v in enumerate(TXT_V)]}}
 # Layout: control panel sits top-right from y=20 to ~y=160; chat preview fills the bottom-left below it.
-CTRL_TOP, CHAT_H = 20, "100% - 176px"
+CTRL_TOP, CHAT_H = 20, "100% - 196px"
 CHAT_GEO = {"size": ["50%", CHAT_H], "anchor_from": "bottom_left", "anchor_to": "bottom_left", "offset": [8, -8]}
 CAP_GEO = {"size": ["40%", 40], "anchor_from": "bottom_right", "anchor_to": "bottom_right", "offset": [-8, -8]}
 chat_grp = {"chat_grp": {"type": "panel", **CHAT_GEO, "controls": [
@@ -209,6 +231,37 @@ def_view = {"def_view": {"type": "panel", "size": ["100%", "100%"], "layer": 10,
       {"dcap": {**box([1, 0.8, 0.3]), "size": [f"{(10 - CAP_DEF) * 10}%", "100%"], "anchor_from": "right_middle", "anchor_to": "right_middle",
                 "controls": outline([1, 0.9, 0.5]) + [lbl("dl", "Captions 30%", layer=4, anchor_from="right_middle", anchor_to="right_middle", offset=[-4, 0])]}}]}}]}}]}}
 
+# Chat and captions position: one click bar per axis, a readout of the value, and a small map of the screen
+# that shows where each one goes. 10 steps of 20 HUD pixels each.
+CX = [20 * i for i in range(10)];        CX_DEF = 4 if (os.environ.get("HS_CAL") or os.environ.get("HS_SHOT")) else 0    # chat: right from the game's spot
+CY = [20 * i for i in range(10)];        CY_DEF = 0    # chat: down
+KX = [-20 * i for i in range(10)];       KX_DEF = 0    # captions: left from the game's spot
+KY = [20 * i - 100 for i in range(10)];  KY_DEF = 5    # captions: up (-) / down (+)
+MAP_W, MAP_H, MAP_K = 72, 40, 0.15
+def pos_marker(name, gx, gy, xs, ys, color, anchor, base, size):
+    return {name: {"type": "panel", "size": ["100%", "100%"], "controls": [
+        {f"{name}x{i}": {"type": "panel", "size": ["100%", "100%"], "bindings": [vis_tog(f"{gx}_{i}")], "controls": [
+            {f"{name}y{j}": {"type": "panel", "size": ["100%", "100%"], "bindings": [vis_tog(f"{gy}_{j}")], "controls": [
+                {"m": {**box(color, 0.9), "size": size, "anchor_from": anchor, "anchor_to": anchor,
+                       "offset": [base[0] + x * MAP_K, base[1] + y * MAP_K], "layer": 4}}]}}
+            for j, y in enumerate(ys)]}}
+        for i, x in enumerate(xs)]}}
+pos_map = {"pos_map": {**box([0.15, 0.15, 0.2], 0.9), "size": [MAP_W, MAP_H], "controls": outline([0.5, 0.5, 0.5]) + [
+    pos_marker("mchat", "cx", "cy", CX, CY, [0.3, 0.6, 1], "top_left", [2, 6], [18, 8]),
+    pos_marker("mcap", "kx", "ky", KX, KY, [1, 0.8, 0.3], "top_right", [-2, 8], [14, 6])]}}
+def num_row(name, label, group, values, default):
+    return {name: row([lbl("l", label, (0.8, 0.8, 0.8), 34), seg_bar(group, len(values), default, True, [100, 12], "top_left")], 12)}
+pos_col = {"pcol": {"type": "stack_panel", "orientation": "vertical", "size": ["100%cm", "100%c"], "controls": [
+  lbl("h3", "Chat & captions position", (1, 1, 0.6)),
+  {"r_co": row([lbl("l", "g_chat_offset [", (0.8, 0.8, 0.8)), readout("cx", [str(v) for v in CX], 18), lbl("c", ", ", (0.8, 0.8, 0.8)),
+                readout("cy", [str(v) for v in CY], 18), lbl("e", "]", (0.8, 0.8, 0.8))])},
+  num_row("r_cxb", "right", "cx", CX, CX_DEF), num_row("r_cyb", "down", "cy", CY, CY_DEF),
+  {"r_ko": row([lbl("l", "g_cap_offset [", (0.8, 0.8, 0.8)), readout("kx", [str(v) for v in KX], 22), lbl("c", ", ", (0.8, 0.8, 0.8)),
+                readout("ky", [str(v) for v in KY], 22), lbl("e", "]", (0.8, 0.8, 0.8))])},
+  num_row("r_kxb", "left", "kx", KX, KX_DEF), num_row("r_kyb", "up/dn", "ky", KY, KY_DEF),
+  {"gap2": {"type": "panel", "size": [1, 3]}},
+  pos_map]}}
+
 left_col = {"lcol": {"type": "stack_panel", "orientation": "vertical", "size": ["100%cm", "100%c"], "controls": [
   lbl("h1", "Chat & captions", (1, 1, 0.6)),
   {"r_cm": row([lbl("l", "g_chat_max [", (0.8, 0.8, 0.8)), readout("cw", CW), lbl("c", ", ", (0.8, 0.8, 0.8)), readout("ch", CH), lbl("e", "]", (0.8, 0.8, 0.8))])},
@@ -217,38 +270,31 @@ left_col = {"lcol": {"type": "stack_panel", "orientation": "vertical", "size": [
   {"r_tx": row([seg_bar("tx", 4, TXT_DEF, True, [140, 16], "top_left", [str(v) for v in TXT_V])], 16)},
   lbl("hint2", "needs g_chat_text_custom true", (0.6, 0.75, 0.9)),
   lbl("hint", "Click the bars along the boxes", (0.6, 0.75, 0.9))]}}
-# FPS/CPS live in the first-person view and are moved/resized in the pack's own settings (saved by the game).
-GEAR = "Settings > Global Resources > HUD Suite > gear"
-right_col = {"rcol": {"type": "stack_panel", "orientation": "vertical", "size": ["100%cm", "100%c"], "controls": [
-  lbl("h2", "FPS & CPS counters", (1, 1, 0.6)),
-  lbl("c1", "Top right, FPS above CPS.", (0.8, 0.8, 0.8)),
-  lbl("c2", "Each one has its own", (0.8, 0.8, 0.8)),
-  lbl("c3", "show / size / move sliders:", (0.8, 0.8, 0.8)),
-  lbl("c4", "Settings > Global Resources", (0.75, 1, 0.75)),
-  lbl("c5", "> HUD Suite > gear icon.", (0.75, 1, 0.75)),
-  lbl("c6", "The game saves them for you.", (0.6, 0.75, 0.9))]}}
 panel = {"ctrl": {**box([0.05, 0.05, 0.08], 0.92), "size": ["100%c + 8px", "100%c + 8px"], "anchor_from": "top_right", "anchor_to": "top_right",
   "offset": [-4, CTRL_TOP], "layer": 50, "controls": [
   {"inner": {"type": "stack_panel", "orientation": "vertical", "size": ["100%cm", "100%c"], "anchor_from": "center", "anchor_to": "center", "controls": [
     lbl("title", f"HUD Editor {VS}", (1, 1, 0.6)),
-    {"cols": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", "100%cm"], "controls": [left_col, {"gap": {"type": "panel", "size": [6, 1]}}, right_col]}},
+    {"cols": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", "100%cm"], "controls": [
+        left_col, {"gap": {"type": "panel", "size": [6, 1]}}, pos_col]}},
+    lbl("cnt", "FPS & CPS: Settings > Global Resources > HUD Suite > gear", (0.75, 1, 0.75)),
     {"foot": row([{"def@common_toggles.light_text_toggle": {"size": [60, 16], "$button_text": "Default", "$toggle_name": "ed_def", "$toggle_view_binding_name": "ed_def"}},
-                  lbl("save", "  Save: copy values (see README)", (0.6, 0.75, 0.9))], 16)}]}}]}}
+                  lbl("save", "  To keep: copy the values into the config file (README)", (0.6, 0.75, 0.9))], 16)}]}}]}}
 
-HIDE_WHEN_EDITING = [vis_tog("ed_open", False)]
+HIDE_WHEN_EDITING = {"visible": False} if os.environ.get("HS_SHOT") else {"bindings": [vis_tog("ed_open", False)]}
 pause = {"namespace": "pause",
   # merge-only: these vanilla panels have no bindings of their own; hide them while the editor is open
-  "pause_screen_main_panels": {"bindings": HIDE_WHEN_EDITING},
-  "skin_panel": {"bindings": HIDE_WHEN_EDITING},
-  "top_right_panel": {"bindings": HIDE_WHEN_EDITING},
+  "pause_screen_main_panels": HIDE_WHEN_EDITING,
+  "skin_panel": HIDE_WHEN_EDITING,
+  "top_right_panel": HIDE_WHEN_EDITING,
   "pause_screen_content": {"modifications": [{"array_name": "controls", "operation": "insert_back",
       "value": [{"hs_editor_root@pause.hs_editor_root": {}}]}]},
   "hs_editor_root": {"type": "panel", "size": ["100%", "100%"], "layer": 200, "controls": [
     {"open_btn@common_toggles.light_text_toggle": {"size": [76, 24], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [10, 40],
-       "layer": 60, "$button_text": "HUD Editor", "$toggle_name": "ed_open", "$toggle_view_binding_name": "ed_open"}},
+       "layer": 60, "$button_text": "HUD Editor", "$toggle_name": "ed_open", "$toggle_view_binding_name": "ed_open",
+       **({"$toggle_default_state": True} if os.environ.get("HS_CAL") else {})}},   # calibration builds open it by default
     {"hs_editor@pause.hs_editor": {}}]},
   "hs_fill": FILL,
-  "hs_editor": {"type": "panel", "size": ["100%", "100%"], "bindings": [vis_tog("ed_open")], "controls": [
+  "hs_editor": {"type": "panel", "size": ["100%", "100%"], "bindings": [] if (os.environ.get("HS_CAL") or os.environ.get("HS_SHOT")) else [vis_tog("ed_open")], "controls": [
     {"dim": {**box([0, 0, 0], 0.35), "size": ["100%", "100%"]}}, live_view, def_view, panel]}}
 
 for n, o in (("hud_screen", hud), ("pause_screen", pause)):
@@ -302,71 +348,50 @@ world.afterEvents.playerLeave.subscribe(({{ playerId }}) => {{ swings.delete(pla
 README_TXT = f"""HUD SUITE {VS}
 ==============
 FILES
- - HUDSuite_{TAG}.mcpack         = everything as ONE resource pack (Minecraft 1.21.130 and newer).
+ - HUDSuite_{TAG}.mcpack         = the resource pack (Minecraft 1.21.130 and newer).
  - HUDSuite_{TAG}.mcaddon        = the same pack + an optional script CPS line (behavior pack, 1.26.0+).
- - HUDSuite_{TAG}_legacy.mcpack  = for Minecraft 1.21.100 - 1.21.120 (see LEGACY below).
+ - HUDSuite_{TAG}_legacy.mcpack  = for Minecraft 1.21.100 - 1.21.120.
 INSTALL
- 1. Open the file to import it. Older v3.x is replaced automatically; remove v0.x - v2.x.
- 2. Settings > Global Resources: activate "HUD Suite {VS}", put it ABOVE UI Utils / Deese.
+ 1. Open the file to import it. Older v3.x is replaced automatically.
+ 2. Settings > Global Resources: activate "HUD Suite {VS}" and put it ABOVE UI Utils / Deese.
 
-FPS + CPS COUNTERS (resource pack only, no behavior pack)
- - Two separate counters at the top right of the screen: FPS on top, CPS under it.
- - Shown in the first-person view (the normal view while playing). Third person (F5) hides them.
+FPS + CPS COUNTERS
+ - Top right of the screen, FPS above CPS. Part of the HUD: same spot in every camera view.
  - FPS = 1 / frame time, smoothed, updated 4x per second.
- - CPS = arm swings started in the last second (hits AND air clicks), up to 20.
- - MOVE / RESIZE (each counter on its own, saved by the game):
-   Settings > Global Resources > HUD Suite > gear icon:
-     Show FPS, FPS size %, FPS move left/right, FPS move down/up,
-     Show CPS, CPS size %, CPS move left/right, CPS move down/up.
-   Move down/up below 0 moves a counter lower on the screen.
- - Conflicts: another pack that replaces the player model (entity/player.entity.json) will
-   override this or be overridden by it - whichever is higher in the list wins.
+ - CPS = arm swings started in the last second (hits and air clicks). The game starts a new swing
+   at most about 5 times a second, so faster clicking reads about 5.
+ - Show, size and move each counter: Settings > Global Resources > HUD Suite > gear icon.
+   The game saves these.
 
-EDITOR: Pause (ESC) > "HUD Editor" (top-left). Click it again to close.
- - Blue box (chat): click the bar under it = width, the bar beside it = height (lower = taller).
-   The edge of the box lines up with the segment you click.
-   Chat text buttons = text size.
- - Gold box (captions): click the bar under it = width only (the box's left edge lines up with it).
-   Captions are in the game from 1.26.20; on older versions this box has nothing to resize.
+HUD EDITOR: Pause (ESC) > "HUD Editor" (top left). Click it again to close.
+ - Blue box (chat): click the bar under it = width, the bar beside it = height.
+ - Gold box (captions): click the bar under it = width.
+ - Position rows: move chat right / down and captions left / up / down. The small map shows where.
+ - Chat text buttons = chat text size.
  - Default: shows the default layout and values.
- The panel (top-right) shows the exact value for every setting (names shown without the leading $).
+ The panel shows the value of every setting (names without the leading $).
 
-CHAT TEXT SIZE
- Easiest: the game's own Chat Settings (gear in the chat screen) > Font Size. It saves by itself.
- This pack leaves that setting alone unless you set "$g_chat_text_custom": true below.
-CAPTIONS POSITION
- The game has its own setting for it (Settings > captions position: top right / bottom right).
-
-SAVE CHAT / CAPTIONS SIZES (settings live in a config file, like other resource-pack clients)
+SAVE CHAT / CAPTIONS SETTINGS
  Open %appdata%\\Minecraft Bedrock\\users\\shared\\games\\com.mojang\\resource_packs\\<HUD Suite folder>\\ui\\_global_variables.json
  and set the values the editor shows:
    "$g_chat_max": ["100%", "50%"]    chat width, max height   (default ["100%", "50%"])
+   "$g_chat_offset": [0, 0]          chat position: right, down
    "$g_chat_text_custom": false      true = use $g_chat_text  (default false = game setting)
    "$g_chat_text": 1.0               chat text size           (default 1.0)
    "$g_cap_size": ["30%", "100%"]    captions width           (default ["30%", "100%"])
+   "$g_cap_offset": [0, 0]           captions position: left (negative), down
    "$g_cnt_anchor" / "$g_cnt_offset" / "$g_cnt_scale"  spot/size of the optional script CPS line
  Restart the game (or re-enter the world). To reset, put the defaults back.
 
 OPTIONAL SCRIPT CPS LINE (.mcaddon only)
- World > Edit > Behavior Packs: add "HUD Suite {VS} - CPS". It adds a third line, "CPS n", counted
- by the game's swing event, sent through a hidden title (real titles still show; clicking during
- one can cut it short). Only appears once the script is running. Servers you don't run won't run it.
+ World > Edit > Behavior Packs: add "HUD Suite {VS} - CPS". It adds a line, "CPS n", counted by the
+ game's swing event and sent through a hidden title.
 
 LEGACY (1.21.100 - 1.21.120)
- Those versions have no pack settings (gear icon), so the counters use the default spot and size.
- To move/resize them there, edit animations/hs_readout.animation.json in the pack:
- the numbers in "position" (x, y) and "scale" of hs_fps / hs_cps.
+ Those versions have no pack settings, so the counters use the default spot and size. To change them,
+ edit animations/hs_readout.animation.json in the pack: "position" and "scale" of hs_fps / hs_cps.
 
-WHAT SAVES WHERE
- - Gear icon (pack settings): FPS and CPS show/size/move. The game saves these.
- - Config file: chat size, captions size, optional chat text override.
-WHAT NO PACK CAN DO
- - Write files from inside the game (players are still asking Mojang for writable pack configs).
- - Free drag that stays: the game never reports where something was dragged.
-COMPAT: UI changes are merge-only (chat max size, captions size, opt-in chat text); stacks with
- UI Utils / Deese.
-CREDITS: title "preserved text" idea from LeGend077/json-ui-examples (MIT). Implementation, font
- and models are original.
+CREDITS: title "preserved text" idea from LeGend077/json-ui-examples (MIT).
 """
 open(f"{RP}/README.txt", "w").write(README_TXT)
 
@@ -448,7 +473,7 @@ readout_entity.LEGACY = False
 VARR = list(VER)
 json.dump({"format_version": 2,
   "header": {"name": f"HUD Suite {VS} (1.21.100-1.21.120)", "uuid": U("rp-legacy-header"), "version": VARR, "min_engine_version": [1, 21, 100],
-    "description": "For Minecraft 1.21.100 - 1.21.120. FPS + CPS counters (top right), chat/captions resize, Pause > HUD Editor."},
+    "description": "For Minecraft 1.21.100 - 1.21.120. FPS + CPS counters on the HUD, chat and captions size and position, Pause > HUD Editor."},
   "modules": [{"type": "resources", "uuid": U("rp-legacy-module"), "version": VARR}],
   "metadata": AUTHORS},
   open(f"{RPL}/manifest.json", "w"), indent=2)

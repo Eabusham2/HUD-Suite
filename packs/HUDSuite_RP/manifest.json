@@ -1,23 +1,23 @@
 {
   "format_version": 3,
   "header": {
-    "name": "HUD Suite v3.4",
+    "name": "HUD Suite v3.5",
     "uuid": "e808e0f9-990f-463b-8f4a-d7c08725b4ff",
-    "version": "3.4.0",
+    "version": "3.5.0",
     "min_engine_version": "1.21.130",
-    "description": "FPS + CPS counters (top right), chat/captions resize, Pause > HUD Editor. Gear icon = move/resize FPS and CPS."
+    "description": "FPS + CPS counters on the HUD, chat and captions size and position, Pause > HUD Editor. Gear icon = show, size and move FPS and CPS."
   },
   "modules": [
     {
       "type": "resources",
       "uuid": "d3b1d2ca-f82d-4785-a0b9-c055e212012d",
-      "version": "3.4.0"
+      "version": "3.5.0"
     }
   ],
   "settings": [
     {
       "type": "label",
-      "text": "FPS and CPS counters (top right, first-person view). Saved automatically."
+      "text": "FPS and CPS counters (top right of the screen)."
     },
     {
       "type": "toggle",
@@ -36,19 +36,19 @@
     },
     {
       "type": "slider",
-      "text": "FPS move left / right",
+      "text": "FPS move left",
       "name": "hs:fps_x",
-      "min": -120,
-      "max": 120,
+      "min": 0,
+      "max": 420,
       "step": 2,
       "default": 0
     },
     {
       "type": "slider",
-      "text": "FPS move down / up",
+      "text": "FPS move down",
       "name": "hs:fps_y",
-      "min": -120,
-      "max": 120,
+      "min": 0,
+      "max": 240,
       "step": 2,
       "default": 0
     },
@@ -69,25 +69,25 @@
     },
     {
       "type": "slider",
-      "text": "CPS move left / right",
+      "text": "CPS move left",
       "name": "hs:cps_x",
-      "min": -120,
-      "max": 120,
+      "min": 0,
+      "max": 420,
       "step": 2,
       "default": 0
     },
     {
       "type": "slider",
-      "text": "CPS move down / up",
+      "text": "CPS move down",
       "name": "hs:cps_y",
-      "min": -120,
-      "max": 120,
+      "min": 0,
+      "max": 240,
       "step": 2,
       "default": 0
     },
     {
       "type": "label",
-      "text": "Chat and captions size: Pause > HUD Editor."
+      "text": "Chat and captions: Pause > HUD Editor."
     }
   ],
   "metadata": {
