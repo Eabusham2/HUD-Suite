@@ -1,0 +1,71 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "HUD Suite Chat height v3.6",
+    "uuid": "6453d3e7-78a5-479a-8188-007b88054b9b",
+    "version": [
+      3,
+      6,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      100
+    ],
+    "description": "Chat height for HUD Suite. Gear icon = pick the step. Put it above HUD Suite."
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "e2de82fa-f03d-4677-954a-29a76a921b5e",
+      "version": [
+        3,
+        6,
+        0
+      ]
+    }
+  ],
+  "subpacks": [
+    {
+      "folder_name": "s0",
+      "name": "Chat height: 20% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s1",
+      "name": "Chat height: 30% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s2",
+      "name": "Chat height: 40% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s3",
+      "name": "Chat height: 50% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s4",
+      "name": "Chat height: 60% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s5",
+      "name": "Chat height: 80% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "default",
+      "name": "Chat height: Game default",
+      "memory_tier": 0
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "HUD Suite"
+    ]
+  }
+}

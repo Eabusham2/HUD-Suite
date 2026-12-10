@@ -1,0 +1,13 @@
+{
+ "$g_cap_x_off": [
+  "-100%",
+  0
+ ],
+ "$hs_d_kx": 4,
+ "$hs_d_kx_0": false,
+ "$hs_d_kx_1": false,
+ "$hs_d_kx_2": false,
+ "$hs_d_kx_3": false,
+ "$hs_d_kx_4": true,
+ "$hs_n_kx": "Captions left: 100%"
+}

@@ -1,0 +1,22 @@
+{
+ "$g_chat_y_px": [
+  0,
+  25.0
+ ],
+ "$g_chat_y_off": [
+  0,
+  "50%"
+ ],
+ "$g_chat_box_anchor": "bottom_left",
+ "$hs_d_cy": 6,
+ "$hs_d_cy_0": false,
+ "$hs_d_cy_1": false,
+ "$hs_d_cy_2": false,
+ "$hs_d_cy_3": false,
+ "$hs_d_cy_4": false,
+ "$hs_d_cy_5": false,
+ "$hs_d_cy_6": true,
+ "$hs_d_cy_7": false,
+ "$hs_d_cy_8": false,
+ "$hs_n_cy": "Chat up/down: down 50"
+}

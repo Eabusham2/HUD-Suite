@@ -1,37 +1,2995 @@
 {
  "namespace": "hud",
- "chat_panel": {
-  "max_size": "$g_chat_max",
+ "hs_chat_layer": {
+  "type": "panel",
+  "size": [
+   "100%",
+   "100%"
+  ],
+  "$g_chat_x_off|default": [
+   0,
+   0
+  ],
+  "$g_chat_y_px|default": [
+   0,
+   50.0
+  ],
+  "$g_chat_y_off|default": [
+   0,
+   0
+  ],
+  "$g_chat_box_anchor|default": "top_left",
+  "$g_cw_off_0|default": true,
+  "$g_cw_off_1|default": true,
+  "$g_cw_off_2|default": false,
+  "$g_cw_off_3|default": true,
+  "$g_cw_off_4|default": true,
+  "$g_cw_off_5|default": true,
+  "$g_ch_off_0|default": true,
+  "$g_ch_off_1|default": true,
+  "$g_ch_off_2|default": true,
+  "$g_ch_off_3|default": false,
+  "$g_ch_off_4|default": true,
+  "$g_ch_off_5|default": true,
+  "bindings": [
+   {
+    "binding_name": "#editor_chat_visible",
+    "binding_name_override": "#visible",
+    "binding_condition": "always"
+   }
+  ],
   "controls": [
    {
-    "hs_chat_move": {
+    "hs_cw0": {
      "type": "panel",
      "size": [
-      "100%",
-      "100%c"
+      "75%",
+      "100%"
      ],
-     "anchor_from": "top_left",
-     "anchor_to": "top_left",
-     "offset": "$g_chat_offset",
+     "ignored": "$g_cw_off_0",
      "controls": [
       {
-       "stack_panel": {
-        "type": "stack_panel",
-        "anchor_from": "bottom_left",
-        "anchor_to": "bottom_left",
-        "factory": {
-         "name": "chat_item_factory",
-         "max_children_size": 50,
-         "control_ids": {
-          "chat_item": "chat_item@hud.chat_grid_item"
+       "hs_chat_slot": {
+        "type": "panel",
+        "size": [
+         "33.333%",
+         "100%"
+        ],
+        "offset": "$g_chat_x_off",
+        "controls": [
+         {
+          "hs_chat_down": {
+           "type": "panel",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "offset": "$g_chat_y_px",
+           "controls": [
+            {
+             "hs_ch0": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "80%"
+              ],
+              "ignored": "$g_ch_off_0",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "25%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch1": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "70%"
+              ],
+              "ignored": "$g_ch_off_1",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "42.857%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch2": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "60%"
+              ],
+              "ignored": "$g_ch_off_2",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "66.667%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch3": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "50%"
+              ],
+              "ignored": "$g_ch_off_3",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "100%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch4": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "40%"
+              ],
+              "ignored": "$g_ch_off_4",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "150%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch5": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "20%"
+              ],
+              "ignored": "$g_ch_off_5",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "400%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            }
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left"
+          }
          }
-        }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left"
        }
       }
-     ]
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left"
+    }
+   },
+   {
+    "hs_cw1": {
+     "type": "panel",
+     "size": [
+      "70%",
+      "100%"
+     ],
+     "ignored": "$g_cw_off_1",
+     "controls": [
+      {
+       "hs_chat_slot": {
+        "type": "panel",
+        "size": [
+         "42.857%",
+         "100%"
+        ],
+        "offset": "$g_chat_x_off",
+        "controls": [
+         {
+          "hs_chat_down": {
+           "type": "panel",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "offset": "$g_chat_y_px",
+           "controls": [
+            {
+             "hs_ch0": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "80%"
+              ],
+              "ignored": "$g_ch_off_0",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "25%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch1": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "70%"
+              ],
+              "ignored": "$g_ch_off_1",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "42.857%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch2": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "60%"
+              ],
+              "ignored": "$g_ch_off_2",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "66.667%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch3": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "50%"
+              ],
+              "ignored": "$g_ch_off_3",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "100%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch4": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "40%"
+              ],
+              "ignored": "$g_ch_off_4",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "150%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch5": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "20%"
+              ],
+              "ignored": "$g_ch_off_5",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "400%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            }
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left"
+          }
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left"
+       }
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left"
+    }
+   },
+   {
+    "hs_cw2": {
+     "type": "panel",
+     "size": [
+      "60%",
+      "100%"
+     ],
+     "ignored": "$g_cw_off_2",
+     "controls": [
+      {
+       "hs_chat_slot": {
+        "type": "panel",
+        "size": [
+         "66.667%",
+         "100%"
+        ],
+        "offset": "$g_chat_x_off",
+        "controls": [
+         {
+          "hs_chat_down": {
+           "type": "panel",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "offset": "$g_chat_y_px",
+           "controls": [
+            {
+             "hs_ch0": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "80%"
+              ],
+              "ignored": "$g_ch_off_0",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "25%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch1": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "70%"
+              ],
+              "ignored": "$g_ch_off_1",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "42.857%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch2": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "60%"
+              ],
+              "ignored": "$g_ch_off_2",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "66.667%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch3": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "50%"
+              ],
+              "ignored": "$g_ch_off_3",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "100%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch4": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "40%"
+              ],
+              "ignored": "$g_ch_off_4",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "150%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch5": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "20%"
+              ],
+              "ignored": "$g_ch_off_5",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "400%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            }
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left"
+          }
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left"
+       }
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left"
+    }
+   },
+   {
+    "hs_cw3": {
+     "type": "panel",
+     "size": [
+      "50%",
+      "100%"
+     ],
+     "ignored": "$g_cw_off_3",
+     "controls": [
+      {
+       "hs_chat_slot": {
+        "type": "panel",
+        "size": [
+         "100%",
+         "100%"
+        ],
+        "offset": "$g_chat_x_off",
+        "controls": [
+         {
+          "hs_chat_down": {
+           "type": "panel",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "offset": "$g_chat_y_px",
+           "controls": [
+            {
+             "hs_ch0": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "80%"
+              ],
+              "ignored": "$g_ch_off_0",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "25%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch1": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "70%"
+              ],
+              "ignored": "$g_ch_off_1",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "42.857%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch2": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "60%"
+              ],
+              "ignored": "$g_ch_off_2",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "66.667%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch3": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "50%"
+              ],
+              "ignored": "$g_ch_off_3",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "100%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch4": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "40%"
+              ],
+              "ignored": "$g_ch_off_4",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "150%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch5": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "20%"
+              ],
+              "ignored": "$g_ch_off_5",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "400%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            }
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left"
+          }
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left"
+       }
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left"
+    }
+   },
+   {
+    "hs_cw4": {
+     "type": "panel",
+     "size": [
+      "40%",
+      "100%"
+     ],
+     "ignored": "$g_cw_off_4",
+     "controls": [
+      {
+       "hs_chat_slot": {
+        "type": "panel",
+        "size": [
+         "150%",
+         "100%"
+        ],
+        "offset": "$g_chat_x_off",
+        "controls": [
+         {
+          "hs_chat_down": {
+           "type": "panel",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "offset": "$g_chat_y_px",
+           "controls": [
+            {
+             "hs_ch0": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "80%"
+              ],
+              "ignored": "$g_ch_off_0",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "25%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch1": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "70%"
+              ],
+              "ignored": "$g_ch_off_1",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "42.857%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch2": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "60%"
+              ],
+              "ignored": "$g_ch_off_2",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "66.667%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch3": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "50%"
+              ],
+              "ignored": "$g_ch_off_3",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "100%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch4": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "40%"
+              ],
+              "ignored": "$g_ch_off_4",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "150%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch5": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "20%"
+              ],
+              "ignored": "$g_ch_off_5",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "400%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            }
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left"
+          }
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left"
+       }
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left"
+    }
+   },
+   {
+    "hs_cw5": {
+     "type": "panel",
+     "size": [
+      "20%",
+      "100%"
+     ],
+     "ignored": "$g_cw_off_5",
+     "controls": [
+      {
+       "hs_chat_slot": {
+        "type": "panel",
+        "size": [
+         "400%",
+         "100%"
+        ],
+        "offset": "$g_chat_x_off",
+        "controls": [
+         {
+          "hs_chat_down": {
+           "type": "panel",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "offset": "$g_chat_y_px",
+           "controls": [
+            {
+             "hs_ch0": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "80%"
+              ],
+              "ignored": "$g_ch_off_0",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "25%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch1": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "70%"
+              ],
+              "ignored": "$g_ch_off_1",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "42.857%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch2": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "60%"
+              ],
+              "ignored": "$g_ch_off_2",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "66.667%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch3": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "50%"
+              ],
+              "ignored": "$g_ch_off_3",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "100%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch4": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "40%"
+              ],
+              "ignored": "$g_ch_off_4",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "150%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch5": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "20%"
+              ],
+              "ignored": "$g_ch_off_5",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "400%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            }
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left"
+          }
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left"
+       }
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left"
     }
    }
   ]
+ },
+ "hs_cap_layer": {
+  "type": "panel",
+  "size": [
+   "100%",
+   "100%"
+  ],
+  "$g_cap_x_off|default": [
+   0,
+   0
+  ],
+  "$g_cap_y_px|default": [
+   0,
+   50.0
+  ],
+  "$g_cap_y_off|default": [
+   0,
+   0
+  ],
+  "$g_cap_box_anchor|default": "top_right",
+  "$g_kw_off_0|default": true,
+  "$g_kw_off_1|default": true,
+  "$g_kw_off_2|default": false,
+  "$g_kw_off_3|default": true,
+  "$g_kw_off_4|default": true,
+  "controls": [
+   {
+    "hs_kw0": {
+     "type": "panel",
+     "size": [
+      "80%",
+      "100%"
+     ],
+     "ignored": "$g_kw_off_0",
+     "controls": [
+      {
+       "hs_cap_slot": {
+        "type": "panel",
+        "size": [
+         "25%",
+         "100%"
+        ],
+        "offset": "$g_cap_x_off",
+        "controls": [
+         {
+          "hs_cap_down": {
+           "type": "panel",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "offset": "$g_cap_y_px",
+           "controls": [
+            {
+             "hs_cap_room": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "70%"
+              ],
+              "controls": [
+               {
+                "hs_cap_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "42.857%"
+                 ],
+                 "offset": "$g_cap_y_off",
+                 "controls": [
+                  {
+                   "hs_cap_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_cap_box_anchor",
+                    "anchor_to": "$g_cap_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "$g_cap_box_anchor",
+                       "anchor_to": "$g_cap_box_anchor",
+                       "factory": {
+                        "name": "subtitle_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "subtitle_item": "subtitle_item@hud.subtitle_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_right",
+                 "anchor_to": "top_right"
+                }
+               }
+              ],
+              "anchor_from": "top_right",
+              "anchor_to": "top_right"
+             }
+            }
+           ],
+           "anchor_from": "top_right",
+           "anchor_to": "top_right"
+          }
+         }
+        ],
+        "anchor_from": "top_right",
+        "anchor_to": "top_right"
+       }
+      }
+     ],
+     "anchor_from": "top_right",
+     "anchor_to": "top_right"
+    }
+   },
+   {
+    "hs_kw1": {
+     "type": "panel",
+     "size": [
+      "75%",
+      "100%"
+     ],
+     "ignored": "$g_kw_off_1",
+     "controls": [
+      {
+       "hs_cap_slot": {
+        "type": "panel",
+        "size": [
+         "33.333%",
+         "100%"
+        ],
+        "offset": "$g_cap_x_off",
+        "controls": [
+         {
+          "hs_cap_down": {
+           "type": "panel",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "offset": "$g_cap_y_px",
+           "controls": [
+            {
+             "hs_cap_room": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "70%"
+              ],
+              "controls": [
+               {
+                "hs_cap_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "42.857%"
+                 ],
+                 "offset": "$g_cap_y_off",
+                 "controls": [
+                  {
+                   "hs_cap_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_cap_box_anchor",
+                    "anchor_to": "$g_cap_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "$g_cap_box_anchor",
+                       "anchor_to": "$g_cap_box_anchor",
+                       "factory": {
+                        "name": "subtitle_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "subtitle_item": "subtitle_item@hud.subtitle_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_right",
+                 "anchor_to": "top_right"
+                }
+               }
+              ],
+              "anchor_from": "top_right",
+              "anchor_to": "top_right"
+             }
+            }
+           ],
+           "anchor_from": "top_right",
+           "anchor_to": "top_right"
+          }
+         }
+        ],
+        "anchor_from": "top_right",
+        "anchor_to": "top_right"
+       }
+      }
+     ],
+     "anchor_from": "top_right",
+     "anchor_to": "top_right"
+    }
+   },
+   {
+    "hs_kw2": {
+     "type": "panel",
+     "size": [
+      "70%",
+      "100%"
+     ],
+     "ignored": "$g_kw_off_2",
+     "controls": [
+      {
+       "hs_cap_slot": {
+        "type": "panel",
+        "size": [
+         "42.857%",
+         "100%"
+        ],
+        "offset": "$g_cap_x_off",
+        "controls": [
+         {
+          "hs_cap_down": {
+           "type": "panel",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "offset": "$g_cap_y_px",
+           "controls": [
+            {
+             "hs_cap_room": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "70%"
+              ],
+              "controls": [
+               {
+                "hs_cap_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "42.857%"
+                 ],
+                 "offset": "$g_cap_y_off",
+                 "controls": [
+                  {
+                   "hs_cap_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_cap_box_anchor",
+                    "anchor_to": "$g_cap_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "$g_cap_box_anchor",
+                       "anchor_to": "$g_cap_box_anchor",
+                       "factory": {
+                        "name": "subtitle_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "subtitle_item": "subtitle_item@hud.subtitle_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_right",
+                 "anchor_to": "top_right"
+                }
+               }
+              ],
+              "anchor_from": "top_right",
+              "anchor_to": "top_right"
+             }
+            }
+           ],
+           "anchor_from": "top_right",
+           "anchor_to": "top_right"
+          }
+         }
+        ],
+        "anchor_from": "top_right",
+        "anchor_to": "top_right"
+       }
+      }
+     ],
+     "anchor_from": "top_right",
+     "anchor_to": "top_right"
+    }
+   },
+   {
+    "hs_kw3": {
+     "type": "panel",
+     "size": [
+      "60%",
+      "100%"
+     ],
+     "ignored": "$g_kw_off_3",
+     "controls": [
+      {
+       "hs_cap_slot": {
+        "type": "panel",
+        "size": [
+         "66.667%",
+         "100%"
+        ],
+        "offset": "$g_cap_x_off",
+        "controls": [
+         {
+          "hs_cap_down": {
+           "type": "panel",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "offset": "$g_cap_y_px",
+           "controls": [
+            {
+             "hs_cap_room": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "70%"
+              ],
+              "controls": [
+               {
+                "hs_cap_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "42.857%"
+                 ],
+                 "offset": "$g_cap_y_off",
+                 "controls": [
+                  {
+                   "hs_cap_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_cap_box_anchor",
+                    "anchor_to": "$g_cap_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "$g_cap_box_anchor",
+                       "anchor_to": "$g_cap_box_anchor",
+                       "factory": {
+                        "name": "subtitle_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "subtitle_item": "subtitle_item@hud.subtitle_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_right",
+                 "anchor_to": "top_right"
+                }
+               }
+              ],
+              "anchor_from": "top_right",
+              "anchor_to": "top_right"
+             }
+            }
+           ],
+           "anchor_from": "top_right",
+           "anchor_to": "top_right"
+          }
+         }
+        ],
+        "anchor_from": "top_right",
+        "anchor_to": "top_right"
+       }
+      }
+     ],
+     "anchor_from": "top_right",
+     "anchor_to": "top_right"
+    }
+   },
+   {
+    "hs_kw4": {
+     "type": "panel",
+     "size": [
+      "50%",
+      "100%"
+     ],
+     "ignored": "$g_kw_off_4",
+     "controls": [
+      {
+       "hs_cap_slot": {
+        "type": "panel",
+        "size": [
+         "100%",
+         "100%"
+        ],
+        "offset": "$g_cap_x_off",
+        "controls": [
+         {
+          "hs_cap_down": {
+           "type": "panel",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "offset": "$g_cap_y_px",
+           "controls": [
+            {
+             "hs_cap_room": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "70%"
+              ],
+              "controls": [
+               {
+                "hs_cap_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "42.857%"
+                 ],
+                 "offset": "$g_cap_y_off",
+                 "controls": [
+                  {
+                   "hs_cap_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_cap_box_anchor",
+                    "anchor_to": "$g_cap_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "$g_cap_box_anchor",
+                       "anchor_to": "$g_cap_box_anchor",
+                       "factory": {
+                        "name": "subtitle_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "subtitle_item": "subtitle_item@hud.subtitle_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_right",
+                 "anchor_to": "top_right"
+                }
+               }
+              ],
+              "anchor_from": "top_right",
+              "anchor_to": "top_right"
+             }
+            }
+           ],
+           "anchor_from": "top_right",
+           "anchor_to": "top_right"
+          }
+         }
+        ],
+        "anchor_from": "top_right",
+        "anchor_to": "top_right"
+       }
+      }
+     ],
+     "anchor_from": "top_right",
+     "anchor_to": "top_right"
+    }
+   }
+  ]
+ },
+ "chat_panel": {
+  "controls": []
+ },
+ "subtitle_panel": {
+  "controls": []
  },
  "chat_label": {
   "variables": [
@@ -40,12 +2998,6 @@
     "$chat_font_scale_factor": "$g_chat_text"
    }
   ]
- },
- "subtitle_container_content": {
-  "size": "$g_cap_size"
- },
- "subtitle_panel": {
-  "offset": "$g_cap_offset"
  },
  "hud_title_text": {
   "bindings": [
@@ -65,6 +3017,12 @@
     "array_name": "controls",
     "operation": "insert_back",
     "value": [
+     {
+      "hs_chat_layer@hud.hs_chat_layer": {}
+     },
+     {
+      "hs_cap_layer@hud.hs_cap_layer": {}
+     },
      {
       "hs_layer@hud.hs_layer": {}
      }

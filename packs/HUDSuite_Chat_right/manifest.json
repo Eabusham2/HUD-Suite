@@ -1,0 +1,66 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "HUD Suite Chat right v3.6",
+    "uuid": "75417a4d-7b74-472a-92de-f98fa2eadb55",
+    "version": [
+      3,
+      6,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      100
+    ],
+    "description": "Chat right for HUD Suite. Gear icon = pick the step. Put it above HUD Suite."
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "d82e63ea-f4c1-4b8d-b4d1-a6e8e798c640",
+      "version": [
+        3,
+        6,
+        0
+      ]
+    }
+  ],
+  "subpacks": [
+    {
+      "folder_name": "s0",
+      "name": "Chat right: 0%",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s1",
+      "name": "Chat right: 25%",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s2",
+      "name": "Chat right: 50%",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s3",
+      "name": "Chat right: 75%",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s4",
+      "name": "Chat right: 100%",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "default",
+      "name": "Chat right: Game default",
+      "memory_tier": 0
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "HUD Suite"
+    ]
+  }
+}

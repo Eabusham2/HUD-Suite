@@ -115,17 +115,19 @@ jobs:
             echo "::error::$TAG is older than $latest. Increase VER in build.py."
             exit 1
           fi
-          MCPACK=$(cd dist && ls *.mcpack | grep -v _legacy); MCADDON=$(cd dist && ls *.mcaddon); LEGACY=$(cd dist && ls *_legacy.mcpack)
+          MCPACK=$(cd dist && ls *.mcpack); MCADDON=$(cd dist && ls *.mcaddon | grep -v -e _legacy -e _layouts)
+          LAYOUTS=$(cd dist && ls *_layouts.mcaddon); LEGACY=$(cd dist && ls *_legacy.mcaddon)
           {
             echo "## Downloads"
-            echo "- **$MCPACK**: everything in one resource pack (chat/captions resize, HUD Editor, FPS + CPS). Minecraft 1.21.130 and newer."
-            echo "- **$MCADDON**: the same pack plus an optional behavior pack with a script-counted CPS line (1.26.0 and newer)."
-            echo "- **$LEGACY**: for Minecraft 1.21.100 - 1.21.120 (no gear-menu settings on those versions)."
+            echo "- **$MCADDON**: everything: HUD Suite, the 7 chat and captions setting packs and the optional CPS behavior pack. Minecraft 1.21.130 and newer."
+            echo "- **$MCPACK**: HUD Suite alone (FPS + CPS counters, HUD Editor)."
+            echo "- **$LAYOUTS**: the 7 chat and captions setting packs alone (Chat right, Chat up/down, Chat width, Chat height, Captions left, Captions up/down, Captions width)."
+            echo "- **$LEGACY**: for Minecraft 1.21.100 - 1.21.120, with the 7 setting packs."
             echo
             echo "## Install"
             echo "1. Open the file to import it."
-            echo "2. Settings → Global Resources: activate **$NAME** and put it above UI Utils / Déesse UI."
-            echo "3. Move or resize FPS and CPS: Settings → Global Resources → HUD Suite → gear icon."
+            echo "2. Settings → Global Resources: activate **HUD Suite** and the HUD Suite setting packs you want, above UI Utils / Déesse UI."
+            echo "3. FPS and CPS: HUD Suite → gear icon. Each chat and captions setting: its own pack → gear icon. Pause → HUD Editor previews them all."
             if [ -n "$EXTRA" ]; then echo; echo "## Notes"; printf '%s\n' "$EXTRA"; fi
             echo
             echo "Full feature list and saving instructions: see the [README](https://github.com/$GITHUB_REPOSITORY#readme)."
@@ -137,6 +139,7 @@ jobs:
           echo "mcpack=$MCPACK" >> "$GITHUB_OUTPUT"
           echo "mcaddon=$MCADDON" >> "$GITHUB_OUTPUT"
           echo "legacy=$LEGACY" >> "$GITHUB_OUTPUT"
+          echo "layouts=$LAYOUTS" >> "$GITHUB_OUTPUT"
 
       - name: Upload to CurseForge
         if: ${{ steps.release.outputs.created == 'true' && vars.CURSEFORGE_ID != '' }}
@@ -149,6 +152,7 @@ jobs:
           MCPACK: ${{ steps.release.outputs.mcpack }}
           MCADDON: ${{ steps.release.outputs.mcaddon }}
           LEGACY: ${{ steps.release.outputs.legacy }}
+          LAYOUTS: ${{ steps.release.outputs.layouts }}
         run: |
           set -euo pipefail
           if [ -z "$CF_TOKEN" ]; then
@@ -172,8 +176,9 @@ jobs:
                | if has("parentFileID") then del(.gameVersions) else . end' > meta.json
             curl -fsS -H "X-Api-Token: $CF_TOKEN" -F "metadata=<meta.json" -F "file=@dist/$1" "$API/projects/$CF_ID/upload-file" | jq -r .id
           }
-          main=$(upload "$MCPACK" "$NAME" '{}')
+          main=$(upload "$MCADDON" "$NAME" '{}')
           echo "Main file $main"
-          upload "$MCADDON" "$NAME (with CPS behavior pack)" "{\"parentFileID\": $main}"
+          upload "$MCPACK" "$NAME (HUD Suite only)" "{\"parentFileID\": $main}"
+          upload "$LAYOUTS" "$NAME (chat and captions settings only)" "{\"parentFileID\": $main}"
           upload "$LEGACY" "$NAME (1.21.100 - 1.21.120)" "{\"parentFileID\": $main}"
           echo "::notice::Uploaded $NAME to CurseForge project $CF_ID."

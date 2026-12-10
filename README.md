@@ -8,9 +8,10 @@ A Minecraft Bedrock resource pack that adds FPS and CPS counters to the HUD, let
 
 | File | What it is |
 |---|---|
-| `HUDSuite_v3_5.mcpack` | The resource pack: counters, chat and captions layout, HUD Editor. Minecraft 1.21.130 and newer. |
-| `HUDSuite_v3_5.mcaddon` | The same pack plus an optional behavior pack with a script-counted CPS line (1.26.0 and newer). |
-| `HUDSuite_v3_5_legacy.mcpack` | For Minecraft 1.21.100 – 1.21.120. |
+| `HUDSuite_v3_6.mcaddon` | Everything: **HUD Suite**, the 7 chat and captions setting packs and the optional CPS behavior pack. Minecraft 1.21.130 and newer. |
+| `HUDSuite_v3_6.mcpack` | HUD Suite alone: FPS and CPS counters, HUD Editor. |
+| `HUDSuite_v3_6_layouts.mcaddon` | The 7 chat and captions setting packs alone. |
+| `HUDSuite_v3_6_legacy.mcaddon` | For Minecraft 1.21.100 – 1.21.120, with the 7 setting packs. |
 
 ![FPS and CPS counters at the top right](docs/screenshots/counters.png)
 
@@ -19,7 +20,7 @@ A Minecraft Bedrock resource pack that adds FPS and CPS counters to the HUD, let
 ### FPS and CPS counters
 
 - **FPS** comes from the game's frame time, smoothed and updated 4 times a second.
-- **CPS** counts your arm swings in the last second, hits and air clicks alike. The game starts a new swing at most about 5 times a second, so faster clicking reads about 5.
+- **CPS** counts your arm swings in the last second, hits and air clicks alike. Up to about 5 clicks a second it matches your clicks exactly; faster than that the game only restarts the arm swing partway through, so the count stays around 5.
 - Both sit at the top right of the screen, FPS above CPS. They are part of the HUD, so they stay in the same place in first person and both third-person views, and hide with the rest of the HUD (F1).
 - Each counter can be turned off, resized and moved on its own: **Settings → Global Resources → HUD Suite → gear icon**. The game saves these settings.
 
@@ -27,38 +28,45 @@ A Minecraft Bedrock resource pack that adds FPS and CPS counters to the HUD, let
 
 ![Gear menu: show, size and move for each counter](docs/screenshots/gear-settings.png)
 
-### Chat
+### Chat and captions
 
-- Width and height: from 5% to 100% of the normal chat area.
-- Position: move the chat right and down from where the game puts it.
-- Text size (optional): use your own size instead of the game's Chat Settings → Font Size.
+Each chat and captions setting has its own slider: **Settings → Global Resources → *the setting's pack* → gear icon**. The game saves every slider.
 
-### Captions
+| Pack | Steps |
+|---|---|
+| HUD Suite Chat right | 0, 25, 50, 75, 100 (% of the way from its spot to the right wall) |
+| HUD Suite Chat up/down | up 100, 75, 50, 25, 0, down 25, 50, 75, 100 (% of the way to the top or bottom wall) |
+| HUD Suite Chat width | 25, 30, 40, 50, 60, 80 (% of the screen; the game's is 40) |
+| HUD Suite Chat height | 20, 30, 40, 50, 60, 80 (% of the screen; the game's is 50) |
+| HUD Suite Captions left | 0, 25, 50, 75, 100 (% of the way from their spot to the left wall) |
+| HUD Suite Captions up/down | up 100, 75, 50, 25, 0, down 25, 50, 75, 100 |
+| HUD Suite Captions width | 20, 25, 30, 40, 50 (% of the screen; the game's is 30) |
 
-- Width: from 5% to 50% of the screen.
-- Position: move the captions left and up or down from where the game puts them. The game's own top right / bottom right setting still works.
+Up/down 0 is the game's own height. The last step of every slider is **Game default**. A chat moved down sits at the bottom of its area, so new lines appear just above where it ends.
+
+Each setting is a separate small pack because a resource pack's gear menu can't move HUD elements: chat and captions only read the pack's chosen slider step, and a pack has one such slider. The `.mcaddon` imports all of them at once; activate the ones you want.
+
+The chat text size follows the game's **Chat Settings → Font Size**.
+
+![Chat moved right and down, captions moved left and down](docs/screenshots/chat-captions.png)
 
 ### HUD Editor
 
-Press **Esc** and click **HUD Editor** (top left). It shows a full-screen preview:
+Press **Esc** and click **HUD Editor** (top left). It has every setting on four tabs (**Chat**, **Captions**, **FPS**, **CPS**), as rows of buttons with the same steps as the sliders, and draws where each thing goes: the chat box (blue), the captions box (gold) and the two counters.
 
-- the chat box (blue) and captions box (gold) at their real size, with a click bar along each edge to set width and height,
-- click bars for chat and captions position, with a small map of the screen showing where each one goes,
-- buttons to preview chat text size,
-- **Default**, which shows the default layout,
-- the value of every setting, ready to copy into the config file.
+The editor is a preview and resets when the menu closes. To keep a change, set the same step on that setting's gear icon. The chat and captions rows start at the steps the setting packs are on; the FPS and CPS rows start at the defaults.
 
 ![HUD Editor](docs/screenshots/editor.png)
 
 ## Install
 
-1. Open the `.mcpack` (or `.mcaddon`) to import it.
-2. Go to **Settings → Global Resources**, activate **HUD Suite**, and put it **above** UI Utils / Déesse UI.
-3. *(.mcaddon only, optional)* Go to **World → Edit → Behavior Packs** and add **HUD Suite - CPS** for the script-counted CPS line.
+1. Open the `.mcaddon` to import it (or the files you want).
+2. Go to **Settings → Global Resources** and activate **HUD Suite** and the HUD Suite setting packs you want. Keep them above UI Utils / Déesse UI.
+3. *(optional)* Go to **World → Edit → Behavior Packs** and add **HUD Suite - CPS** for the script-counted CPS line. It only runs in worlds where you can add behavior packs.
 
-## Saving chat and captions settings
+The gear icons only appear in **Global Resources** from the main menu, not inside a world.
 
-Counter settings are saved by the game. Chat and captions settings live in the pack's config file. Set them in the HUD Editor, then copy the values it shows into:
+## Config file
 
 ```
 %appdata%\Minecraft Bedrock\users\shared\games\com.mojang\resource_packs\<HUD Suite folder>\ui\_global_variables.json
@@ -66,19 +74,15 @@ Counter settings are saved by the game. Chat and captions settings live in the p
 
 | Key | Meaning | Default |
 |---|---|---|
-| `$g_chat_max` | chat width, max height | `["100%", "50%"]` |
-| `$g_chat_offset` | chat position: right, down | `[0, 0]` |
 | `$g_chat_text_custom` | `true` = use `$g_chat_text` instead of the game's font size | `false` |
 | `$g_chat_text` | chat text size | `1.0` |
-| `$g_cap_size` | captions width | `["30%", "100%"]` |
-| `$g_cap_offset` | captions position: left (negative), down | `[0, 0]` |
 | `$g_cnt_anchor` / `$g_cnt_offset` / `$g_cnt_scale` | spot and size of the optional script CPS line | `"top_right"` / `[-6, 44]` / `0.9` |
 
-Restart the game (or re-enter the world) to apply. To reset, put the defaults back.
+Restart the game (or re-enter the world) to apply.
 
 ## Minecraft 1.21.100 – 1.21.120
 
-Use `HUDSuite_v3_5_legacy.mcpack`. Everything works the same, except that those versions have no pack settings, so the counters use the default spot and size. To change them there, edit `animations/hs_readout.animation.json` in the pack: the `position` and `scale` of `hs_fps` and `hs_cps`.
+Use `HUDSuite_v3_6_legacy.mcaddon`. Chat and captions use the same setting packs. Those versions have no pack settings, so the counters use the default spot and size. To change them there, edit `animations/hs_readout.animation.json` in the pack: the `position` and `scale` of `hs_fps` and `hs_cps`.
 
 ## Build from source
 
@@ -86,14 +90,17 @@ Use `HUDSuite_v3_5_legacy.mcpack`. Everything works the same, except that those 
 
 ```
 pip install -r requirements.txt   # Pillow (pinned)
-python build.py          # -> packs/HUDSuite_RP, packs/HUDSuite_RP_legacy, packs/HUDSuite_BP, dist/*.mcpack, dist/*.mcaddon
+python build.py          # -> packs/HUDSuite_RP, packs/HUDSuite_<setting> (7 setting packs), packs/HUDSuite_RP_legacy, packs/HUDSuite_BP, dist/*
+```
+
+```
 ```
 
 `build.py` patches the vanilla `player.entity.json`, downloaded once from [Mojang/bedrock-samples](https://github.com/Mojang/bedrock-samples) into `vanilla/` (v1.26.70.3 for the main pack, v1.21.120.4 for the legacy pack).
 
 | File | Purpose |
 |---|---|
-| `build.py` | manifests and pack settings, HUD changes, HUD Editor, config defaults, CPS script, checks, packaging |
+| `build.py` | manifests and pack settings, HUD changes, HUD Editor, config defaults, chat and captions setting packs (subpacks), CPS script, checks, packaging |
 | `readout_entity.py` | FPS/CPS counters: pixel font, models, render controllers, move/size animations, Molang |
 | `tests/` | Molang interpreter and counter tests, CPS script test |
 | `.github/workflows/release.yml` | builds, tests and publishes releases |
@@ -109,7 +116,20 @@ python tests/check_packs_in_sync.py     # after build.py: committed packs/ match
 
 ## Releasing
 
-Every push to `main` builds the packs and runs the tests. When the version in `build.py` (`VER = [major, minor, patch]`) hasn't been released yet, it also publishes a GitHub release tagged `v<version>` with the files attached. To ship a new version, bump `VER`, run `python build.py` and push to `main`.
+Releases are automatic. Every push to `main` that changes the pack runs the **Release** workflow, which builds the packs from source and runs the tests. If the version in `build.py` hasn't been released yet, it also publishes a release tagged `v<version>` with the files attached and marks it as the latest.
+
+To ship a new version:
+
+1. Set the new version in `build.py` (`VER = [major, minor, patch]`), then run `python build.py`.
+2. Commit and push to `main`, `packs/` included.
+
+A push that keeps the same version only builds and tests. A version older than the latest release is refused.
+
+You can also run it by hand from **Actions → Release → Run workflow**, with three options:
+
+- **notes**: extra text added to the release notes.
+- **overwrite**: if that version is already released, replace its files.
+- **dry_run**: build and test only. The files go to the run's artifacts instead of a release.
 
 ## License
 
@@ -118,3 +138,12 @@ Every push to `main` builds the packs and runs the tests. When the version in `b
 ## Credits
 
 - Title "preserved text" pattern from [LeGend077/json-ui-examples](https://github.com/LeGend077/json-ui-examples) (MIT).
+- The paper-doll FPS/CPS technique was studied in Modules+ and OpenQuasar. The implementation, font and models here are original.
+
+## Search keywords (ignore)
+
+`hud-suite`, `minecraft`, `minecraft-bedrock`, `resource-pack`, `behavior-pack`, `mcpack`,
+`mcaddon`, `hud`, `hud-editor`, `json-ui`, `molang`, `fps-counter`,
+`cps-counter`, `chat-resize`, `chat-position`, `caption-resize`, `caption-position`, `text-scaling`, `pause-menu`,
+`pack-settings`, `subpacks`, `layouts`, `first-person`, `third-person`, `ui-settings`, `ui-utils`, `deesse-ui`, `global-resources`,
+`manual-configuration`, `minecraft-scripting`, `python`, `pillow`, `pixel-font`, `render-controller`, `pack-generator`

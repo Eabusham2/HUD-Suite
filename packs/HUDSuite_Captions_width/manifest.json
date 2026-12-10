@@ -1,0 +1,66 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "HUD Suite Captions width v3.6",
+    "uuid": "7973cccd-ee29-4b01-9b67-3fc85d2cd0c9",
+    "version": [
+      3,
+      6,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      100
+    ],
+    "description": "Captions width for HUD Suite. Gear icon = pick the step. Put it above HUD Suite."
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "91bf7daf-8b4e-4f33-9afd-3a03fc7dfe59",
+      "version": [
+        3,
+        6,
+        0
+      ]
+    }
+  ],
+  "subpacks": [
+    {
+      "folder_name": "s0",
+      "name": "Captions width: 20% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s1",
+      "name": "Captions width: 25% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s2",
+      "name": "Captions width: 30% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s3",
+      "name": "Captions width: 40% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s4",
+      "name": "Captions width: 50% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "default",
+      "name": "Captions width: Game default",
+      "memory_tier": 0
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "HUD Suite"
+    ]
+  }
+}

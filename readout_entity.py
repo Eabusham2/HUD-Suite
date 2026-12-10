@@ -33,17 +33,17 @@ def setting_num(name):
 
 # ---------------------------------------------------------------- pack settings (gear on the pack; saved per player)
 MOVE_X, MOVE_Y = 420, 240   # how far the move sliders reach, in HUD pixels (at 100 % size)
+# Slider steps match the HUD Editor's buttons, so every value can be previewed there and set here.
 SETTINGS = [
     {"type": "label", "text": "FPS and CPS counters (top right of the screen)."},
     {"type": "toggle", "text": "Show FPS", "name": "hs:show_fps", "default": True},
-    {"type": "slider", "text": "FPS size (100 = normal)", "name": "hs:fps_size", "min": 50, "max": 300, "step": 10, "default": 100},
-    {"type": "slider", "text": "FPS move left", "name": "hs:fps_x", "min": 0, "max": MOVE_X, "step": 2, "default": 0},
-    {"type": "slider", "text": "FPS move down", "name": "hs:fps_y", "min": 0, "max": MOVE_Y, "step": 2, "default": 0},
+    {"type": "slider", "text": "FPS size (100 = normal)", "name": "hs:fps_size", "min": 50, "max": 300, "step": 50, "default": 100},
+    {"type": "slider", "text": "FPS move left", "name": "hs:fps_x", "min": 0, "max": MOVE_X, "step": 60, "default": 0},
+    {"type": "slider", "text": "FPS move down", "name": "hs:fps_y", "min": 0, "max": MOVE_Y, "step": 40, "default": 0},
     {"type": "toggle", "text": "Show CPS", "name": "hs:show_cps", "default": True},
-    {"type": "slider", "text": "CPS size (100 = normal)", "name": "hs:cps_size", "min": 50, "max": 300, "step": 10, "default": 100},
-    {"type": "slider", "text": "CPS move left", "name": "hs:cps_x", "min": 0, "max": MOVE_X, "step": 2, "default": 0},
-    {"type": "slider", "text": "CPS move down", "name": "hs:cps_y", "min": 0, "max": MOVE_Y, "step": 2, "default": 0},
-    {"type": "label", "text": "Chat and captions: Pause > HUD Editor."},
+    {"type": "slider", "text": "CPS size (100 = normal)", "name": "hs:cps_size", "min": 50, "max": 300, "step": 50, "default": 100},
+    {"type": "slider", "text": "CPS move left", "name": "hs:cps_x", "min": 0, "max": MOVE_X, "step": 60, "default": 0},
+    {"type": "slider", "text": "CPS move down", "name": "hs:cps_y", "min": 0, "max": MOVE_Y, "step": 40, "default": 0},
 ]
 
 # ---------------------------------------------------------------- 5x7 pixel font (original)
@@ -164,19 +164,27 @@ def molang():
         "variable.hs_prev_at = 0.0;", "variable.hs_cps = 0.0;"]
     init += [f"variable.hs_c{i} = -10.0;" for i in range(N_CLICKS)]
     pre = [
-        # FPS: smoothed 1 / frame time, shown 4x per second
-        "variable.hs_dt = math.clamp(query.delta_time, 0.001, 1.0);",
-        "variable.hs_fps_s = variable.hs_fps_s + (1.0 / variable.hs_dt - variable.hs_fps_s) * math.min(variable.hs_dt * 4.0, 1.0);",
-        "variable.hs_upd = (query.life_time - variable.hs_fps_t) >= 0.25 || query.life_time < variable.hs_fps_t;",
+        # The game keeps one set of these variables for your player, but draws your player in several places
+        # (in the world: first-person arm or body; in the UI: the HUD copy that shows the counters, paper dolls).
+        # Each place sees its own clock and swing value, so each counter reads from one kind of draw only.
+        "variable.hs_w = !query.is_in_ui;",
+        # FPS: smoothed 1 / frame time, shown 4x per second, from the world draws (one per frame, whatever UI copies
+        # are on screen). A frame time over 0.25 s (a pause) or under 2 ms (a second draw in the same frame) is skipped.
+        "variable.hs_dt = query.delta_time;",
+        "variable.hs_fk = variable.hs_w && variable.hs_dt >= 0.002 && variable.hs_dt <= 0.25;",
+        "variable.hs_fps_s = variable.hs_fk ? variable.hs_fps_s + (1.0 / variable.hs_dt - variable.hs_fps_s) * math.min(variable.hs_dt * 4.0, 1.0) : variable.hs_fps_s;",
+        "variable.hs_fps_t = variable.hs_fk ? variable.hs_fps_t + variable.hs_dt : variable.hs_fps_t;",
+        "variable.hs_upd = variable.hs_fps_t >= 0.25;",
         "variable.hs_fps = variable.hs_upd ? math.clamp(math.round(variable.hs_fps_s), 0, 999) : variable.hs_fps;",
-        "variable.hs_fps_t = variable.hs_upd ? query.life_time : variable.hs_fps_t;",
-        # CPS: a click = the arm swing starting or restarting (air clicks swing too)
-        "variable.hs_click = variable.attack_time > 0 && (variable.hs_prev_at <= 0 || variable.attack_time < variable.hs_prev_at);",
-        "variable.hs_prev_at = variable.attack_time;",
+        "variable.hs_fps_t = variable.hs_upd ? 0.0 : variable.hs_fps_t;",
+        # CPS: a click = your arm swing starting or restarting (air clicks swing too), read from the world draws.
+        "variable.hs_click = variable.hs_w && variable.attack_time > 0 && (variable.hs_prev_at <= 0 || variable.attack_time < variable.hs_prev_at);",
+        "variable.hs_prev_at = variable.hs_w ? variable.attack_time : variable.hs_prev_at;",
     ]
     pre += [f"variable.hs_c{i} = variable.hs_click ? variable.hs_c{i-1} : variable.hs_c{i};" for i in range(N_CLICKS - 1, 0, -1)]
     pre += ["variable.hs_c0 = variable.hs_click ? query.life_time : variable.hs_c0;",
-            "variable.hs_cps = " + " + ".join(f"(query.life_time - variable.hs_c{i} < 1.0)" for i in range(N_CLICKS)) + ";"]
+            # counted on the same (world) clock the clicks were stamped with; the UI draws just show the result
+            "variable.hs_cps = variable.hs_w ? " + " + ".join(f"(query.life_time - variable.hs_c{i} < 1.0)" for i in range(N_CLICKS)) + " : variable.hs_cps;"]
     return init, pre
 
 

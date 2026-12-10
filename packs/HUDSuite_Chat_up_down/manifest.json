@@ -1,0 +1,86 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "HUD Suite Chat up/down v3.6",
+    "uuid": "0be50f6f-e3c9-4b70-93ba-f86e96633e98",
+    "version": [
+      3,
+      6,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      100
+    ],
+    "description": "Chat up/down for HUD Suite. Gear icon = pick the step. Put it above HUD Suite."
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "b65f4b54-1056-4c89-8c57-e50c3f960606",
+      "version": [
+        3,
+        6,
+        0
+      ]
+    }
+  ],
+  "subpacks": [
+    {
+      "folder_name": "s0",
+      "name": "Chat up/down: up 100",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s1",
+      "name": "Chat up/down: up 75",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s2",
+      "name": "Chat up/down: up 50",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s3",
+      "name": "Chat up/down: up 25",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s4",
+      "name": "Chat up/down: 0",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s5",
+      "name": "Chat up/down: down 25",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s6",
+      "name": "Chat up/down: down 50",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s7",
+      "name": "Chat up/down: down 75",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s8",
+      "name": "Chat up/down: down 100",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "default",
+      "name": "Chat up/down: Game default",
+      "memory_tier": 0
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "HUD Suite"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+ "$g_cw_off_0": true,
+ "$g_cw_off_1": true,
+ "$g_cw_off_2": true,
+ "$g_cw_off_3": false,
+ "$g_cw_off_4": true,
+ "$g_cw_off_5": true,
+ "$hs_d_cw": 3,
+ "$hs_d_cw_0": false,
+ "$hs_d_cw_1": false,
+ "$hs_d_cw_2": false,
+ "$hs_d_cw_3": true,
+ "$hs_d_cw_4": false,
+ "$hs_d_cw_5": false,
+ "$hs_n_cw": "Chat width: 50% of the screen"
+}

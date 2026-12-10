@@ -1,0 +1,13 @@
+{
+ "$g_chat_x_off": [
+  "100%",
+  0
+ ],
+ "$hs_d_cx": 4,
+ "$hs_d_cx_0": false,
+ "$hs_d_cx_1": false,
+ "$hs_d_cx_2": false,
+ "$hs_d_cx_3": false,
+ "$hs_d_cx_4": true,
+ "$hs_n_cx": "Chat right: 100%"
+}

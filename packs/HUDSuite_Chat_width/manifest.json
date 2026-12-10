@@ -1,0 +1,71 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "HUD Suite Chat width v3.6",
+    "uuid": "252c1800-1cc8-42ce-b41c-954bfe0db0ea",
+    "version": [
+      3,
+      6,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      100
+    ],
+    "description": "Chat width for HUD Suite. Gear icon = pick the step. Put it above HUD Suite."
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "0831f4f4-0711-407f-b204-650f5a1d7828",
+      "version": [
+        3,
+        6,
+        0
+      ]
+    }
+  ],
+  "subpacks": [
+    {
+      "folder_name": "s0",
+      "name": "Chat width: 25% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s1",
+      "name": "Chat width: 30% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s2",
+      "name": "Chat width: 40% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s3",
+      "name": "Chat width: 50% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s4",
+      "name": "Chat width: 60% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s5",
+      "name": "Chat width: 80% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "default",
+      "name": "Chat width: Game default",
+      "memory_tier": 0
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "HUD Suite"
+    ]
+  }
+}

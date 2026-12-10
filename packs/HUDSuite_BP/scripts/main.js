@@ -1,4 +1,4 @@
-// HUD Suite v3.5 - CPS counter.
+// HUD Suite v3.6 - CPS counter.
 // Counts arm swings that start a click (Attack = hits and air clicks) over the last second,
 // and hands the number to the resource pack through a hidden title ("hscps:<n>").
 import { world, system, EntitySwingSource } from "@minecraft/server";

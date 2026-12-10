@@ -1,8 +1,9 @@
 """Build HUD Suite (resource pack + optional behavior pack).
 
-    python build.py            -> packs/HUDSuite_RP, packs/HUDSuite_BP, dist/HUDSuite_vX_Y.mcpack/.mcaddon
+    python build.py            -> packs/HUDSuite_RP, packs/HUDSuite_BP, packs/HUDSuite_<setting> (one pack per chat /
+                                  captions setting), dist/HUDSuite_vX_Y.mcpack/.mcaddon, dist/HUDSuite_vX_Y_layouts.mcaddon
 
-Also writes dist/HUDSuite_vX_Y_legacy.mcpack for Minecraft 1.21.100 - 1.21.120 (no pack settings there).
+Also writes dist/HUDSuite_vX_Y_legacy.mcaddon for Minecraft 1.21.100 - 1.21.120 (no pack settings there).
 
 Needs Python 3 + Pillow. The vanilla player.entity.json files it patches are read from vanilla/,
 downloaded once from Mojang/bedrock-samples (pinned below) if they aren't there yet.
@@ -39,29 +40,11 @@ for d in (f"{RP}/ui", f"{RP}/textures/ui", f"{BP}/scripts"):
 # Fixed UUIDs: future versions update this pack in place instead of piling up copies.
 NS = uuid.UUID("6f1c2a52-3b0e-4f4e-9d6a-1d2b3c4d5e6f")
 U = lambda n: str(uuid.UUID(bytes=uuid.uuid5(NS, n).bytes, version=4))  # deterministic, v4 format
-VER = [3, 5, 0]
+VER = [3, 6, 0]
 VSTR = ".".join(map(str, VER))          # manifest v3 uses SemVer strings
 VS = f"v{VER[0]}.{VER[1]}"
 TAG = f"v{VER[0]}_{VER[1]}"
 MARKER = "hscps:"
-
-# ------------------------------------------------------------------ manifests (format 3: needed for pack settings)
-AUTHORS = {"authors": ["HUD Suite"]}
-json.dump({"format_version": 3,
-  "header": {"name": f"HUD Suite {VS}", "uuid": U("rp-header"), "version": VSTR, "min_engine_version": "1.21.130",
-    "description": "FPS + CPS counters on the HUD, chat and captions size and position, Pause > HUD Editor. Gear icon = show, size and move FPS and CPS."},
-  "modules": [{"type": "resources", "uuid": U("rp-module"), "version": VSTR}],
-  "settings": readout_entity.SETTINGS,
-  "metadata": AUTHORS},
-  open(f"{RP}/manifest.json", "w"), indent=2)
-json.dump({"format_version": 3,
-  "header": {"name": f"HUD Suite {VS} - CPS", "uuid": U("bp-header"), "version": VSTR, "min_engine_version": "1.26.0",
-    "description": "Optional: a second, script-counted CPS line for HUD Suite. Add to the world."},
-  "modules": [{"type": "script", "language": "javascript", "uuid": U("bp-script"), "version": VSTR, "entry": "scripts/main.js"}],
-  "dependencies": [{"module_name": "@minecraft/server", "version": "2.5.0"},
-                   {"uuid": U("rp-header"), "version": VSTR}],
-  "metadata": AUTHORS},
-  open(f"{BP}/manifest.json", "w"), indent=2)
 
 # ------------------------------------------------------------------ images
 Image.new("RGBA", (16, 16), (255, 255, 255, 255)).save(f"{RP}/textures/ui/hs_box.png")
@@ -74,13 +57,98 @@ for p, tag in ((RP, "HUD"), (BP, "CPS")):
     d.text((40, 52), tag, fill=(235, 235, 235)); d.text((40, 68), VS, fill=(160, 200, 255))
     ic.save(f"{p}/pack_icon.png")
 
-# ------------------------------------------------------------------ config (defaults = vanilla)
-CONFIG = {"$g_chat_max": ["100%", "50%"], "$g_chat_offset": [0, 0], "$g_chat_text_custom": False, "$g_chat_text": 1.0,
-          "$g_cap_size": ["30%", "100%"], "$g_cap_offset": [0, 0],
+# ------------------------------------------------------------------ chat + captions settings (defaults = vanilla)
+# The HUD layout files can't read pack settings (only Molang can), but they do read the active subpack's files.
+# A pack has one subpack slider, so each chat / captions setting is its own small pack (format 2) whose slider steps
+# are subpacks holding only ui/_global_variables.json. Each pack sets only its own variables, and the game merges the
+# variables of all active packs, so the sliders work independently (checked in 1.26.65). The game starts a pack on its
+# last subpack, so "Game default" is the last step of every slider.
+# Positions: right / left = % of the way from the game's spot to the side wall;
+#            up / down    = % of the way from the game's height to the top (-) or bottom (+) wall.
+T_CHAT = 50          # HUD pixels from the top of the screen to the game's chat (with the paper doll showing)
+CAP_TOP = 50         # the game's captions offset from the top (subtitle_offset)
+CAP_H = 30           # captions max height, % of the screen (the game's own)
+X_STEPS = [0, 25, 50, 75, 100]
+Y_STEPS = [-100, -75, -50, -25, 0, 25, 50, 75, 100]
+def y_label(v): return "0" if v == 0 else (f"up {-v}" if v < 0 else f"down {v}")
+def y_button(v): return "0" if v == 0 else f"{v:+d}"
+
+def pct(v): return 0 if v == 0 else f"{round(v, 3):g}%"
+def y_parts(v, top):
+    """(pixels from the top, % of the room below, inner anchor end) for an up/down step."""
+    if v <= 0:
+        return (1 + v / 100) * top, 0, "top"
+    return (1 - v / 100) * top, v, "bottom"
+
+# key: (pack name, values, default value, button text, step name, variables for a value)
+SLIDERS = {
+  "cx": ("Chat right", X_STEPS, 0, lambda v: f"{v}", lambda v: f"{v}%",
+         lambda v: {"$g_chat_x_off": [pct(v), 0]}),
+  "cy": ("Chat up/down", Y_STEPS, 0, y_button, y_label,
+         lambda v: dict(zip(("$g_chat_y_px", "$g_chat_y_off", "$g_chat_box_anchor"),
+                            (lambda px, f, e: ([0, px], [0, pct(f)], f"{e}_left"))(*y_parts(v, T_CHAT))))),
+  "cw": ("Chat width", [25, 30, 40, 50, 60, 80], 40, lambda v: f"{v}%", lambda v: f"{v}% of the screen", None),
+  "ch": ("Chat height", [20, 30, 40, 50, 60, 80], 50, lambda v: f"{v}%", lambda v: f"{v}% of the screen", None),
+  "kx": ("Captions left", X_STEPS, 0, lambda v: f"{v}", lambda v: f"{v}%",
+         lambda v: {"$g_cap_x_off": [pct(-v), 0]}),
+  "ky": ("Captions up/down", Y_STEPS, 0, y_button, y_label,
+         lambda v: dict(zip(("$g_cap_y_px", "$g_cap_y_off", "$g_cap_box_anchor"),
+                            (lambda px, f, e: ([0, px], [0, pct(f)], f"{e}_right"))(*y_parts(v, CAP_TOP))))),
+  "kw": ("Captions width", [20, 25, 30, 40, 50], 30, lambda v: f"{v}%", lambda v: f"{v}% of the screen", None),
+}
+CHAT_W, CHAT_H, CAP_W = SLIDERS["cw"][1], SLIDERS["ch"][1], SLIDERS["kw"][1]
+
+def slider_vars(key, i):
+    """Every variable one step of one slider sets: its layout values, the HUD Editor's starting button, its name."""
+    name, vals, _, _, step, fn = SLIDERS[key]
+    d = fn(vals[i]) if fn else {f"$g_{key}_off_{j}": j != i for j in range(len(vals))}   # sizes: one-hot "ignored" flags
+    d[f"$hs_d_{key}"] = i
+    d.update({f"$hs_d_{key}_{j}": j == i for j in range(len(vals))})
+    d[f"$hs_n_{key}"] = f"{name}: {step(vals[i])}"
+    return d
+def default_index(key): return SLIDERS[key][1].index(SLIDERS[key][2])
+
+CONFIG = {"$g_chat_text_custom": False, "$g_chat_text": 1.0,
           "$g_cnt_anchor": "top_right", "$g_cnt_offset": [-6, 44], "$g_cnt_scale": 0.9}
-if os.environ.get("HS_CAL"):   # calibration build: chat and captions visibly moved
-    CONFIG["$g_chat_offset"], CONFIG["$g_cap_offset"] = [80, 40], [-80, 30]
 json.dump(CONFIG, open(f"{RP}/ui/_global_variables.json", "w"), indent=1)
+# The setting packs' defaults live on the HUD and editor controls as "$var|default", not in HUD Suite's own
+# _global_variables.json: in a world, HUD Suite's file would win over the setting packs' (checked in 1.26.65).
+SLIDER_DEFAULTS = {}
+for k in SLIDERS:
+    SLIDER_DEFAULTS.update(slider_vars(k, default_index(k)))
+def var_defaults(prefixes):
+    return {f"{k}|default": v for k, v in SLIDER_DEFAULTS.items() if k.startswith(prefixes)}
+
+# One pack per slider: (folder, step name, variables)
+SLIDER_PACKS = {}
+for k, (name, vals, dflt, _, step, _) in SLIDERS.items():
+    steps = [(f"s{i}", f"{name}: {step(v)}", slider_vars(k, i)) for i, v in enumerate(vals)]
+    steps.append(("default", f"{name}: Game default", slider_vars(k, default_index(k))))
+    SLIDER_PACKS[k] = steps
+
+def write_slider_pack(base, key):
+    for folder, _, cfg in SLIDER_PACKS[key]:
+        os.makedirs(f"{base}/subpacks/{folder}/ui")
+        json.dump(cfg, open(f"{base}/subpacks/{folder}/ui/_global_variables.json", "w"), indent=1)
+
+# ------------------------------------------------------------------ manifests (format 3: needed for pack settings)
+AUTHORS = {"authors": ["HUD Suite"]}
+GEAR_LABEL = {"type": "label", "text": "Chat and captions: each setting is a small pack with its own gear (HUD Suite Chat right, Chat up/down, Chat width, Chat height, Captions left, Captions up/down, Captions width). Pause > HUD Editor previews them all."}
+json.dump({"format_version": 3,
+  "header": {"name": f"HUD Suite {VS}", "uuid": U("rp-header"), "version": VSTR, "min_engine_version": "1.21.130",
+    "description": "FPS + CPS counters on the HUD, chat and captions position and size, Pause > HUD Editor. Gear icon = FPS and CPS settings."},
+  "modules": [{"type": "resources", "uuid": U("rp-module"), "version": VSTR}],
+  "settings": readout_entity.SETTINGS + [GEAR_LABEL],
+  "metadata": AUTHORS},
+  open(f"{RP}/manifest.json", "w"), indent=2)
+json.dump({"format_version": 3,
+  "header": {"name": f"HUD Suite {VS} - CPS", "uuid": U("bp-header"), "version": VSTR, "min_engine_version": "1.26.0",
+    "description": "Optional: a second, script-counted CPS line for HUD Suite. Add to the world."},
+  "modules": [{"type": "script", "language": "javascript", "uuid": U("bp-script"), "version": VSTR, "entry": "scripts/main.js"}],
+  "dependencies": [{"module_name": "@minecraft/server", "version": "2.5.0"},
+                   {"uuid": U("rp-header"), "version": VSTR}],
+  "metadata": AUTHORS},
+  open(f"{BP}/manifest.json", "w"), indent=2)
 
 # ------------------------------------------------------------------ real HUD
 def cps_data(name):
@@ -114,26 +182,71 @@ COUNTERS = {"type": "custom", "renderer": "live_player_renderer", "size": [reado
 if os.environ.get("HS_CAL2"):   # calibration: same layout around the middle of the screen
     COUNTERS = {**COUNTERS, "anchor_from": "center", "anchor_to": "center"}
 
+CHAT_LIST = {"stack_panel": {"type": "stack_panel", "anchor_from": "bottom_left", "anchor_to": "bottom_left",
+    "factory": {"name": "chat_item_factory", "max_children_size": 50, "control_ids": {"chat_item": "chat_item@hud.chat_grid_item"}}}}
+CAP_LIST = {"stack_panel": {"type": "stack_panel", "anchor_from": "$g_cap_box_anchor", "anchor_to": "$g_cap_box_anchor",
+    "factory": {"name": "subtitle_item_factory", "max_children_size": 50, "control_ids": {"subtitle_item": "subtitle_item@hud.subtitle_grid_item"}}}}
+KEEP_VANILLA = bool(os.environ.get("HS_KEEPV"))   # test builds: leave the game's own chat and captions in place too
+DBG_BOX = ([{"hs_dbg_box": {"type": "image", "texture": "textures/ui/hs_box", "color": [1, 0, 1], "alpha": 0.25, "keep_ratio": False,
+                            "size": ["100%", "100%"], "layer": -1}}] if os.environ.get("HS_DBG") else [])   # test builds: show the regions
+
+def tl(o, a="top_left"): return {**o, "anchor_from": a, "anchor_to": a}
+def chat_tree():
+    # width variant (one kept, the others "ignored") = the room left of the chat; the chat's slot sits x % into it.
+    # Inside: pushed down by the up/down pixels, then a height variant = the room above the chat, with the chat region
+    # y % into it. Every step only sets its own variables, and the % of a parent does the multiplying.
+    cols = []
+    for i, w in enumerate(CHAT_W):
+        rooms = [{f"hs_ch{j}": tl({"type": "panel", "size": ["100%", pct(100 - h)], "ignored": f"$g_ch_off_{j}", "controls": [
+                    {"hs_chat_region": tl({"type": "panel", "size": ["100%", pct(h / (100 - h) * 100)], "offset": "$g_chat_y_off", "controls": DBG_BOX + [
+                        {"hs_chat_box": {"type": "panel", "size": ["100%", "100%c"], "max_size": ["100%", "100%"], "clips_children": True,
+                            "anchor_from": "$g_chat_box_anchor", "anchor_to": "$g_chat_box_anchor", "controls": [CHAT_LIST]}}]})}]})}
+                 for j, h in enumerate(CHAT_H)]
+        cols.append({f"hs_cw{i}": tl({"type": "panel", "size": [pct(100 - w), "100%"], "ignored": f"$g_cw_off_{i}", "controls": [
+            {"hs_chat_slot": tl({"type": "panel", "size": [pct(w / (100 - w) * 100), "100%"], "offset": "$g_chat_x_off", "controls": [
+                {"hs_chat_down": tl({"type": "panel", "size": ["100%", "100%"], "offset": "$g_chat_y_px", "controls": rooms})}]})}]})})
+    return cols
+def cap_tree():
+    # Mirror of the chat: the room is right of the captions, so the slot moves left (negative x %).
+    cols = []
+    for i, w in enumerate(CAP_W):
+        box = {"hs_cap_box": {"type": "panel", "size": ["100%", "100%c"], "max_size": ["100%", "100%"], "clips_children": True,
+                              "anchor_from": "$g_cap_box_anchor", "anchor_to": "$g_cap_box_anchor", "controls": [CAP_LIST]}}
+        region = {"hs_cap_region": tl({"type": "panel", "size": ["100%", pct(CAP_H / (100 - CAP_H) * 100)], "offset": "$g_cap_y_off",
+                                       "controls": DBG_BOX + [box]}, "top_right")}
+        room = {"hs_cap_room": tl({"type": "panel", "size": ["100%", pct(100 - CAP_H)], "controls": [region]}, "top_right")}
+        down = {"hs_cap_down": tl({"type": "panel", "size": ["100%", "100%"], "offset": "$g_cap_y_px", "controls": [room]}, "top_right")}
+        slot = {"hs_cap_slot": tl({"type": "panel", "size": [pct(w / (100 - w) * 100), "100%"], "offset": "$g_cap_x_off",
+                                   "controls": [down]}, "top_right")}
+        cols.append({f"hs_kw{i}": tl({"type": "panel", "size": [pct(100 - w), "100%"], "ignored": f"$g_kw_off_{i}",
+                                      "controls": [slot]}, "top_right")})
+    return cols
+
 hud = {
   "namespace": "hud",
-  # Merge-only overrides: everything else about chat/captions stays as vanilla or as UI Utils/Deese set it.
-  # vanilla size stays; max_size clamps width + height. chat_panel sits in a stack panel, which ignores offsets, so the
-  # messages are moved one level down: the same message list as vanilla, inside a panel that carries the offset.
-  "chat_panel": {"max_size": "$g_chat_max", "controls": [{"hs_chat_move": {
-      "type": "panel", "size": ["100%", "100%c"], "anchor_from": "top_left", "anchor_to": "top_left", "offset": "$g_chat_offset",
-      "controls": [{"stack_panel": {"type": "stack_panel", "anchor_from": "bottom_left", "anchor_to": "bottom_left",
-          "factory": {"name": "chat_item_factory", "max_children_size": 50, "control_ids": {"chat_item": "chat_item@hud.chat_grid_item"}}}}]}}]},
+  # Chat and captions are drawn in two full-screen panels added to root_panel, built from the slider packs' variables.
+  # The game's own chat and captions lists are emptied so nothing shows twice. Everything else about them (message
+  # look, fade, Chat Settings > Font Size) stays as vanilla or as UI Utils / Deese set it.
+  **({"hs_dbg_names": {"type": "stack_panel", "orientation": "vertical", "size": [300, 90], "anchor_from": "bottom_left", "anchor_to": "bottom_left", **var_defaults("$hs_n_"),
+        "offset": [4, -40], "layer": 400, "controls": [{f"d{k}": {"type": "label", "text": f"$hs_n_{k}", "localize": False, "color": [1, 1, 0],
+        "shadow": True}} for k in SLIDERS]}} if os.environ.get("HS_DBG") else {}),
+  "hs_chat_layer": {"type": "panel", "size": ["100%", "100%"], **var_defaults(("$g_chat", "$g_cw", "$g_ch")),
+      "bindings": [{"binding_name": "#editor_chat_visible", "binding_name_override": "#visible", "binding_condition": "always"}],
+      "controls": chat_tree()},
+  "hs_cap_layer": {"type": "panel", "size": ["100%", "100%"], **var_defaults(("$g_cap", "$g_kw")), "controls": cap_tree()},
+  **({} if KEEP_VANILLA else {
+      "chat_panel": {"controls": []},
+      "subtitle_panel": {"controls": []}}),
   # Chat text: the game's own Chat Settings > Font Size drives $chat_font_scale_factor.
   # Only replace it when the user opts in, so that setting keeps working by default.
   "chat_label": {"variables": [{"requires": "$g_chat_text_custom", "$chat_font_scale_factor": "$g_chat_text"}]},
-  "subtitle_container_content": {"size": "$g_cap_size"},
-  "subtitle_panel": {"offset": "$g_cap_offset"},   # moves captions from where the game puts them (its own top/bottom setting still works)
   # Hide the vanilla title only while it carries the CPS marker.
   "hud_title_text": {"bindings": [
       {"binding_name": "#hud_title_text_string"},
       {"binding_type": "view", "source_property_name": f"((#hud_title_text_string - '{MARKER}') = #hud_title_text_string)", "target_property_name": "#visible"}]},
   "root_panel": {"modifications": [{"array_name": "controls", "operation": "insert_back",
-      "value": [{"hs_layer@hud.hs_layer": {}}]}]},
+      "value": [{"hs_chat_layer@hud.hs_chat_layer": {}}, {"hs_cap_layer@hud.hs_cap_layer": {}}, {"hs_layer@hud.hs_layer": {}}]
+               + ([{"hs_dbg_names@hud.hs_dbg_names": {}}] if os.environ.get("HS_DBG") else [])}]},
   # FPS + CPS: a live view of your own player (readout_entity.py) placed so the counters, which hang far below the
   # model's feet, land at the top right of the screen and the body lands off screen.
   "hud_content": {"modifications": [{"array_name": "controls", "operation": "insert_back",
@@ -152,6 +265,14 @@ hud = {
         cps_label("hs_cps_val", True)]}}]}}
 
 # ------------------------------------------------------------------ editor (pause screen)
+# Every setting, on four tabs (Chat, Captions, FPS, CPS), as rows of buttons with the same steps as the gear sliders.
+# The boxes on screen preview where each thing goes. Nothing on the pause screen can save a value or reach the HUD, so the
+# editor is a preview that resets when the menu closes; the gears keep a setting. Chat and captions start at the steps the
+# slider packs are on. The pause screen can't read the FPS / CPS gear values, so those rows start at the defaults.
+KEEP_SLIDER = 'To keep it: main menu > Settings > Global Resources > "HUD Suite" + the row name > gear.'
+CNT_WHERE = "To keep it: main menu > Settings > Global Resources > HUD Suite > gear."
+CNT_WHERE_LEGACY = "These game versions use the default FPS and CPS spot and size."
+PREVIEW_NOTE = "Preview only: it resets when this menu closes."
 TEX = "textures/ui/hs_box"
 def vis_tog(n, on=True): return {"binding_type": "view", "source_control_name": n, "source_property_name": "(#toggle_state)" if on else "(not #toggle_state)", "target_property_name": "#visible"}
 # keep_ratio: images default to keeping the texture's 1:1 ratio, which would turn every box into a square
@@ -163,122 +284,119 @@ def lbl(n, t, c=(1, 1, 1), w=None, **kw):
 def outline(c):
     e = lambda n, a, s: {n: {"type": "image", "texture": TEX, "color": c, "keep_ratio": False, "size": s, "anchor_from": a, "anchor_to": a, "layer": 3}}
     return [e("ot", "top_middle", ["100%", 1]), e("ob", "bottom_middle", ["100%", 1]), e("ol", "left_middle", [1, "100%"]), e("or", "right_middle", [1, "100%"])]
-def readout(n, values, w=36):
-    return {n + "_ro": {"type": "panel", "size": [w, 10], "controls": [
-        {f"{n}_r{i}": {"type": "label", "text": v, "localize": False, "color": [0.75, 1, 0.75], "anchor_from": "left_middle", "anchor_to": "left_middle",
-                       "bindings": [vis_tog(f"{n}_{i}")]}} for i, v in enumerate(values)]}}
-# The pause screen has no setting behind a slider, so a slider there can't change its value (checked in game).
-# Each edge bar is a row of radio buttons instead: click the segment where the edge should be.
-# Outer control names (cwb3) differ from the view-binding names (cw_3): a view binding finds the first
-# control with that name, so the two must not collide.
-def seg_bar(group, n, default, horizontal, size, anchor, labels=None):
-    item = [f"{100 // n}%", "100%"] if horizontal else ["100%", f"{100 // n}%"]
-    return {f"{group}_bar": {"type": "stack_panel", "orientation": "horizontal" if horizontal else "vertical", "size": size,
-        "anchor_from": anchor, "anchor_to": anchor, "layer": 20, "controls": [
-        {f"{group}b{i}@common_toggles.light_text_toggle": {"size": item, "$button_text": labels[i] if labels else "",
-            "$toggle_name": f"hs_{group}", "$radio_toggle_group": True, "$toggle_group_forced_index": i,
-            "$toggle_group_default_selected": default, "$toggle_default_state": i == default,
-            "$toggle_view_binding_name": f"{group}_{i}"}} for i in range(n)]}}
 def row(cs, h=14): return {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", h], "controls": cs}
+def pnl(name, size, controls=(), binding=None, **kw):
+    o = {"type": "panel", "size": size, **kw}
+    if controls: o["controls"] = list(controls)
+    if binding: o["bindings"] = [binding]
+    return {name: o}
+def stack(name, orient, controls, size=("100%", "100%"), **kw):
+    return {name: {"type": "stack_panel", "orientation": orient, "size": list(size), "controls": controls, **kw}}
 
-CW = [f'"{(i + 1) * 5}%"' for i in range(20)];  CW_DEF = 19     # 5..100 %
-CH = [f'"{(i + 1) * 5}%"' for i in range(20)];  CH_DEF = 9      # 5..100 %
-CAP = [f'"{(10 - i) * 5}%"' for i in range(10)]; CAP_DEF = 4    # 50..5 % (thumb = box's left edge)
-TXT_V = [0.8, 1.0, 1.25, 1.5]; TXT_DEF = 1
-# chat preview: box grows right/down from top-left; width bar under it, height bar beside it.
-# One panel per height step (only the selected one is visible), and in it one fill per width step.
-FILL = {"type": "image", "texture": TEX, "keep_ratio": False, "color": "$fill_color", "alpha": 0.45, "size": "$fill_size",
-        "anchor_from": "$fill_anchor", "anchor_to": "$fill_anchor",
-        "bindings": [{"binding_type": "view", "source_control_name": "$fill_tog", "source_property_name": "(#toggle_state)", "target_property_name": "#visible"}]}
-def fill(name, size, tog, color, anchor="top_left"):
-    return {f"{name}@pause.hs_fill": {"$fill_size": size, "$fill_tog": tog, "$fill_color": color, "$fill_anchor": anchor}}
-chat_box = {"chat_box": {"type": "panel", "size": ["100%", "100%"], "anchor_from": "top_left", "anchor_to": "top_left", "controls": [
-    {f"chh{h}": {"type": "panel", "size": ["100%", f"{(h + 1) * 5}%"], "anchor_from": "top_left", "anchor_to": "top_left",
-                 "bindings": [vis_tog(f"ch_{h}")], "controls": [fill(f"f{w}", [f"{(w + 1) * 5}%", "100%"], f"cw_{w}", [0.3, 0.6, 1]) for w in range(20)]}}
-    for h in range(20)] + [
-    {f"ct{i}": {"type": "label", "text": "<Steve> hello", "localize": False, "color": [1, 1, 1], "font_scale_factor": v, "layer": 4,
-                "anchor_from": "top_left", "anchor_to": "top_left", "offset": [3, 2], "bindings": [vis_tog(f"tx_{i}")]}}
-    for i, v in enumerate(TXT_V)]}}
-# Layout: control panel sits top-right from y=20 to ~y=160; chat preview fills the bottom-left below it.
-CTRL_TOP, CHAT_H = 20, "100% - 196px"
-CHAT_GEO = {"size": ["50%", CHAT_H], "anchor_from": "bottom_left", "anchor_to": "bottom_left", "offset": [8, -8]}
-CAP_GEO = {"size": ["40%", 40], "anchor_from": "bottom_right", "anchor_to": "bottom_right", "offset": [-8, -8]}
-chat_grp = {"chat_grp": {"type": "panel", **CHAT_GEO, "controls": [
-  {"chat_region": {"type": "panel", "size": ["100% - 18px", "100% - 18px"], "anchor_from": "top_left", "anchor_to": "top_left",
-                   "controls": [chat_box, {"reg": {"type": "panel", "size": ["100%", "100%"], "controls": outline([0.4, 0.4, 0.4])}}]}},
-  seg_bar("cw", 20, CW_DEF, True, ["100% - 18px", 14], "bottom_left"),
-  seg_bar("ch", 20, CH_DEF, False, [14, "100% - 18px"], "top_right")]}}
+# The pause screen has no setting behind a slider, so a slider there can't change its value (checked in game).
+# Each setting is a row of radio buttons. Outer control names (cxb3) differ from the view-binding names (cx_3):
+# a view binding finds the first control with that name, so the two must not collide.
+def button_row(group, label, labels, w, default=None):
+    # default None: start where the slider pack is ($hs_d_<group>); a number: start on that button
+    sel = f"$hs_d_{group}" if default is None else default
+    return {f"r_{group}": row([lbl("l", label, (0.8, 0.8, 0.8), 96),
+        {f"{group}_bar": {"type": "stack_panel", "orientation": "horizontal", "size": [w * len(labels), 16], "controls": [
+            {f"{group}b{i}@common_toggles.light_text_toggle": {"size": [w, 16], "$button_text": t,
+                "$toggle_name": f"hs_{group}", "$radio_toggle_group": True, "$toggle_group_forced_index": i,
+                "$toggle_group_default_selected": sel,
+                "$toggle_default_state": f"$hs_d_{group}_{i}" if default is None else (i == default),
+                "$toggle_view_binding_name": f"{group}_{i}"}} for i, t in enumerate(labels)]}}], 16)}
 
-cap_box = {"cap_box": {"type": "panel", "size": ["100%", "100%"], "anchor_from": "right_middle", "anchor_to": "right_middle", "controls": [
-  *[fill(f"f{i}", [f"{(10 - i) * 10}%", "100%"], f"cap_{i}", [1, 0.8, 0.3], "right_middle") for i in range(10)],
-  {"reg": {"type": "panel", "size": ["100%", "100%"], "controls": outline([0.4, 0.4, 0.4])}},
-  lbl("cl", "Captions", layer=4, anchor_from="right_middle", anchor_to="right_middle", offset=[-4, 0])]}}
-cap_grp = {"cap_grp": {"type": "panel", **CAP_GEO, "controls": [
-  {"cap_region": {"type": "panel", "size": ["100%", 22], "anchor_from": "top_left", "anchor_to": "top_left", "controls": [cap_box]}},
-  seg_bar("cap", 10, CAP_DEF, True, ["100%", 14], "bottom_left")]}}
+def preview_box(name, size, color, text, anchor, binding=None):
+    o = {**box(color, 0.3), "size": size, "layer": 4, "controls": outline([min(1, c + 0.3) for c in color]) + [
+        lbl("t", text, layer=5, anchor_from=anchor, anchor_to=anchor, offset=[3 if "left" in anchor else -3, 2], shadow=True)]}
+    if binding: o["bindings"] = [binding]
+    return {name: o}
 
-live_view = {"live_view": {"type": "panel", "size": ["100%", "100%"], "layer": 10, "bindings": [vis_tog("ed_def", False)],
-                           "controls": [chat_grp, cap_grp]}}
-# Default view mirrors the live geometry exactly, with the default sizes baked in.
-def_view = {"def_view": {"type": "panel", "size": ["100%", "100%"], "layer": 10, "bindings": [vis_tog("ed_def", True)], "controls": [
-  {"dchat_grp": {"type": "panel", **CHAT_GEO, "controls": [
-    {"dregion": {"type": "panel", "size": ["100% - 18px", "100% - 18px"], "anchor_from": "top_left", "anchor_to": "top_left", "controls": [
-      {"dchat": {**box([0.3, 0.6, 1]), "size": [f"{(CW_DEF + 1) * 5}%", f"{(CH_DEF + 1) * 5}%"], "anchor_from": "top_left", "anchor_to": "top_left",
-                 "controls": outline([0.6, 0.85, 1]) + [lbl("dl", "<Steve> hello  (chat 100% x 50%)", layer=4, anchor_from="top_left", anchor_to="top_left", offset=[3, 2])]}},
-      {"reg": {"type": "panel", "size": ["100%", "100%"], "controls": outline([0.4, 0.4, 0.4])}}]}}]}},
-  {"dcap_grp": {"type": "panel", **CAP_GEO, "controls": [
-    {"dcreg": {"type": "panel", "size": ["100%", 22], "anchor_from": "top_left", "anchor_to": "top_left", "controls": [
-      {"dcap": {**box([1, 0.8, 0.3]), "size": [f"{(10 - CAP_DEF) * 10}%", "100%"], "anchor_from": "right_middle", "anchor_to": "right_middle",
-                "controls": outline([1, 0.9, 0.5]) + [lbl("dl", "Captions 30%", layer=4, anchor_from="right_middle", anchor_to="right_middle", offset=[-4, 0])]}}]}}]}}]}}
+# Previews use the same layout as the HUD, with every step present and only the chosen one visible: a stack panel
+# leaves out hidden children (the game's own chat column does the same with its paddings).
+def y_spacers(key, top, room_pct):
+    # pixels from the top, then % of the room below (only for down steps)
+    out = []
+    for b, v in enumerate(Y_STEPS):
+        px, f, _ = y_parts(v, top)
+        out.append(pnl(f"sy{b}", ["100%", px], binding=vis_tog(f"{key}_{b}")))
+        if f:
+            out.append(pnl(f"sf{b}", ["100%", pct(f / 100 * room_pct)], binding=vis_tog(f"{key}_{b}")))
+    return out
+def chat_preview():
+    cols = []
+    for i, w in enumerate(CHAT_W):
+        heights = [pnl(f"ph{j}", ["100%", "100%"], [stack("vs", "vertical", y_spacers("cy", T_CHAT, 100 - h) + [
+                        preview_box("box", ["100%", pct(h)], [0.3, 0.6, 1], "<Steve> chat", "top_left")])], vis_tog(f"ch_{j}"))
+                   for j, h in enumerate(CHAT_H)]
+        cols.append(pnl(f"pw{i}", [pct(100 - w), "100%"], [stack("hs", "horizontal",
+            [pnl(f"sx{a}", [pct(x), "100%"], binding=vis_tog(f"cx_{a}")) for a, x in enumerate(X_STEPS)] +
+            [pnl("col", [pct(w / (100 - w) * 100), "100%"], heights)])], vis_tog(f"cw_{i}"), anchor_from="top_left", anchor_to="top_left"))
+    return {"chat_prev": {"type": "panel", "size": ["100%", "100%"], "layer": 70, "controls": cols}}
+def cap_preview():
+    cols = []
+    for i, w in enumerate(CAP_W):
+        col = pnl("col", [pct(w / (100 - w) * 100), "100%"], [stack("vs", "vertical", y_spacers("ky", CAP_TOP, 100 - CAP_H) + [
+                  preview_box("box", ["100%", pct(CAP_H)], [1, 0.8, 0.3], "Captions", "top_right")])])
+        cols.append(pnl(f"pk{i}", [pct(100 - w), "100%"], [stack("hs", "horizontal",
+            [pnl(f"sx{a}", [pct(100 - x), "100%"], binding=vis_tog(f"kx_{a}")) for a, x in enumerate(X_STEPS)] + [col])],
+            vis_tog(f"kw_{i}"), anchor_from="top_left", anchor_to="top_left"))
+    return {"cap_prev": {"type": "panel", "size": ["100%", "100%"], "layer": 70, "controls": cols}}
 
-# Chat and captions position: one click bar per axis, a readout of the value, and a small map of the screen
-# that shows where each one goes. 10 steps of 20 HUD pixels each.
-CX = [20 * i for i in range(10)];        CX_DEF = 4 if (os.environ.get("HS_CAL") or os.environ.get("HS_SHOT")) else 0    # chat: right from the game's spot
-CY = [20 * i for i in range(10)];        CY_DEF = 0    # chat: down
-KX = [-20 * i for i in range(10)];       KX_DEF = 0    # captions: left from the game's spot
-KY = [20 * i - 100 for i in range(10)];  KY_DEF = 5    # captions: up (-) / down (+)
-MAP_W, MAP_H, MAP_K = 72, 40, 0.15
-def pos_marker(name, gx, gy, xs, ys, color, anchor, base, size):
-    return {name: {"type": "panel", "size": ["100%", "100%"], "controls": [
-        {f"{name}x{i}": {"type": "panel", "size": ["100%", "100%"], "bindings": [vis_tog(f"{gx}_{i}")], "controls": [
-            {f"{name}y{j}": {"type": "panel", "size": ["100%", "100%"], "bindings": [vis_tog(f"{gy}_{j}")], "controls": [
-                {"m": {**box(color, 0.9), "size": size, "anchor_from": anchor, "anchor_to": anchor,
-                       "offset": [base[0] + x * MAP_K, base[1] + y * MAP_K], "layer": 4}}]}}
-            for j, y in enumerate(ys)]}}
-        for i, x in enumerate(xs)]}}
-pos_map = {"pos_map": {**box([0.15, 0.15, 0.2], 0.9), "size": [MAP_W, MAP_H], "controls": outline([0.5, 0.5, 0.5]) + [
-    pos_marker("mchat", "cx", "cy", CX, CY, [0.3, 0.6, 1], "top_left", [2, 6], [18, 8]),
-    pos_marker("mcap", "kx", "ky", KX, KY, [1, 0.8, 0.3], "top_right", [-2, 8], [14, 6])]}}
-def num_row(name, label, group, values, default):
-    return {name: row([lbl("l", label, (0.8, 0.8, 0.8), 34), seg_bar(group, len(values), default, True, [100, 12], "top_left")], 12)}
-pos_col = {"pcol": {"type": "stack_panel", "orientation": "vertical", "size": ["100%cm", "100%c"], "controls": [
-  lbl("h3", "Chat & captions position", (1, 1, 0.6)),
-  {"r_co": row([lbl("l", "g_chat_offset [", (0.8, 0.8, 0.8)), readout("cx", [str(v) for v in CX], 18), lbl("c", ", ", (0.8, 0.8, 0.8)),
-                readout("cy", [str(v) for v in CY], 18), lbl("e", "]", (0.8, 0.8, 0.8))])},
-  num_row("r_cxb", "right", "cx", CX, CX_DEF), num_row("r_cyb", "down", "cy", CY, CY_DEF),
-  {"r_ko": row([lbl("l", "g_cap_offset [", (0.8, 0.8, 0.8)), readout("kx", [str(v) for v in KX], 22), lbl("c", ", ", (0.8, 0.8, 0.8)),
-                readout("ky", [str(v) for v in KY], 22), lbl("e", "]", (0.8, 0.8, 0.8))])},
-  num_row("r_kxb", "left", "kx", KX, KX_DEF), num_row("r_kyb", "up/dn", "ky", KY, KY_DEF),
-  {"gap2": {"type": "panel", "size": [1, 3]}},
-  pos_map]}}
+# FPS / CPS: the same steps as the gear sliders (readout_entity.SETTINGS)
+def _rng(name):
+    x = next(o for o in readout_entity.SETTINGS if o.get("name") == name)
+    return list(range(x["min"], x["max"] + 1, x["step"])), x["default"]
+CNT_SIZES, CNT_XS, CNT_YS = _rng("hs:fps_size")[0], _rng("hs:fps_x")[0], _rng("hs:fps_y")[0]
+GLYPHS_W, GLYPHS_H = readout_entity.SLOTS * readout_entity.ADV - 1, readout_entity.GH + 1   # one line, font pixels
+def counter_preview(line, p, text, color):
+    # top-right corner of the line = 4 px from the screen's corner, + the move values; size grows it from that corner
+    first = 4 + (10 if line == "cps" else 0)
+    sizes = [preview_box(f"z{k}", [round(GLYPHS_W * z / 100), round(GLYPHS_H * z / 100)], color, text, "top_right", vis_tog(f"{p}s_{k}"))
+             for k, z in enumerate(CNT_SIZES)]
+    xs = [pnl(f"x{j}", [x, 1], binding=vis_tog(f"{p}l_{j}")) for j, x in enumerate(CNT_XS)]
+    hrow = {"hs": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", "100%cm"], "anchor_from": "top_right",
+                   "anchor_to": "top_right", "controls": sizes + xs + [pnl("mr", [4, 1])]}}
+    ys = [pnl(f"y{j}", ["100%", y], binding=vis_tog(f"{p}d_{j}")) for j, y in enumerate(CNT_YS)]
+    return {f"{line}_prev": {"type": "panel", "size": ["100%", "100%"], "layer": 72, "bindings": [vis_tog(f"{p}v_1")], "controls": [
+        stack("vs", "vertical", [pnl("m", ["100%", first])] + ys + [pnl("rowp", ["100%", 30], [hrow])])]}}
 
-left_col = {"lcol": {"type": "stack_panel", "orientation": "vertical", "size": ["100%cm", "100%c"], "controls": [
-  lbl("h1", "Chat & captions", (1, 1, 0.6)),
-  {"r_cm": row([lbl("l", "g_chat_max [", (0.8, 0.8, 0.8)), readout("cw", CW), lbl("c", ", ", (0.8, 0.8, 0.8)), readout("ch", CH), lbl("e", "]", (0.8, 0.8, 0.8))])},
-  {"r_cap": row([lbl("l", "g_cap_size [", (0.8, 0.8, 0.8)), readout("cap", CAP), lbl("e", ', "100%"]', (0.8, 0.8, 0.8))])},
-  {"r_txl": row([lbl("l", "g_chat_text ", (0.8, 0.8, 0.8)), readout("tx", [str(v) for v in TXT_V])])},
-  {"r_tx": row([seg_bar("tx", 4, TXT_DEF, True, [140, 16], "top_left", [str(v) for v in TXT_V])], 16)},
-  lbl("hint2", "needs g_chat_text_custom true", (0.6, 0.75, 0.9)),
-  lbl("hint", "Click the bars along the boxes", (0.6, 0.75, 0.9))]}}
-panel = {"ctrl": {**box([0.05, 0.05, 0.08], 0.92), "size": ["100%c + 8px", "100%c + 8px"], "anchor_from": "top_right", "anchor_to": "top_right",
-  "offset": [-4, CTRL_TOP], "layer": 50, "controls": [
+def default_btn(name):
+    vals, d = _rng(name)
+    return vals.index(d)
+def counter_rows(line, p, title):
+    return [button_row(f"{p}v", f"Show {title}", ["off", "on"], 40, 1),
+            button_row(f"{p}s", f"{title} size", [f"{v}%" for v in CNT_SIZES], 40, default_btn(f"hs:{line}_size")),
+            button_row(f"{p}l", f"{title} move left", [str(v) for v in CNT_XS], 34, default_btn(f"hs:{line}_x")),
+            button_row(f"{p}d", f"{title} move down", [str(v) for v in CNT_YS], 34, default_btn(f"hs:{line}_y"))]
+def slider_row(key, w):
+    name, vals, _, button, _, _ = SLIDERS[key]
+    return button_row(key, name, [button(v) for v in vals], w)
+
+TABS = [("Chat", [slider_row("cx", 40), slider_row("cy", 34), slider_row("cw", 40), slider_row("ch", 40)], KEEP_SLIDER),
+        ("Captions", [slider_row("kx", 40), slider_row("ky", 34), slider_row("kw", 40)], KEEP_SLIDER),
+        ("FPS", counter_rows("fps", "f", "FPS"), CNT_WHERE),
+        ("CPS", counter_rows("cps", "p", "CPS"), CNT_WHERE)]
+tab_area = {"tab_area": {"type": "panel", "size": [420, 4 * 16 + 24], "controls": [
+    {f"tab{t}": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%"], "bindings": [vis_tog(f"tab_{t}")],
+                 "controls": rows + [{"g": {"type": "panel", "size": [1, 4 + 16 * (4 - len(rows))]}},
+                                     lbl("n1", PREVIEW_NOTE, (0.6, 0.75, 0.9)), lbl("n2", keep, (0.75, 1, 0.75))]}}
+    for t, (_, rows, keep) in enumerate(TABS)]}}
+
+panel = {"ctrl": {**box([0.05, 0.05, 0.08], 0.92), "size": ["100%c + 8px", "100%c + 8px"], "anchor_from": "center", "anchor_to": "center",
+  "layer": 50, "controls": [
   {"inner": {"type": "stack_panel", "orientation": "vertical", "size": ["100%cm", "100%c"], "anchor_from": "center", "anchor_to": "center", "controls": [
     lbl("title", f"HUD Editor {VS}", (1, 1, 0.6)),
-    {"cols": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", "100%cm"], "controls": [
-        left_col, {"gap": {"type": "panel", "size": [6, 1]}}, pos_col]}},
-    lbl("cnt", "FPS & CPS: Settings > Global Resources > HUD Suite > gear", (0.75, 1, 0.75)),
-    {"foot": row([{"def@common_toggles.light_text_toggle": {"size": [60, 16], "$button_text": "Default", "$toggle_name": "ed_def", "$toggle_view_binding_name": "ed_def"}},
-                  lbl("save", "  To keep: copy the values into the config file (README)", (0.6, 0.75, 0.9))], 16)}]}}]}}
+    {"gap0": {"type": "panel", "size": [1, 3]}},
+    {"tabs": row([{f"tabb{t}@common_toggles.light_text_toggle": {"size": [70, 16], "$button_text": n, "$toggle_name": "hs_tab",
+                   "$radio_toggle_group": True, "$toggle_group_forced_index": t, "$toggle_group_default_selected": 0,
+                   "$toggle_default_state": t == 0, "$toggle_view_binding_name": f"tab_{t}"}} for t, (n, _, _) in enumerate(TABS)], 16)},
+    {"gap1": {"type": "panel", "size": [1, 4]}},
+    tab_area]}}]}}
+chat_prev, cap_prev = chat_preview(), cap_preview()
+fps_prev = counter_preview("fps", "f", "FPS", [0.4, 0.9, 1])
+cps_prev = counter_preview("cps", "p", "CPS", [0.6, 1, 0.6])
 
 HIDE_WHEN_EDITING = {"visible": False} if os.environ.get("HS_SHOT") else {"bindings": [vis_tog("ed_open", False)]}
 pause = {"namespace": "pause",
@@ -288,17 +406,23 @@ pause = {"namespace": "pause",
   "top_right_panel": HIDE_WHEN_EDITING,
   "pause_screen_content": {"modifications": [{"array_name": "controls", "operation": "insert_back",
       "value": [{"hs_editor_root@pause.hs_editor_root": {}}]}]},
-  "hs_editor_root": {"type": "panel", "size": ["100%", "100%"], "layer": 200, "controls": [
+  "hs_editor_root": {"type": "panel", "size": ["100%", "100%"], "layer": 200, **var_defaults("$hs_d_"), "controls": [
     {"open_btn@common_toggles.light_text_toggle": {"size": [76, 24], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [10, 40],
        "layer": 60, "$button_text": "HUD Editor", "$toggle_name": "ed_open", "$toggle_view_binding_name": "ed_open",
        **({"$toggle_default_state": True} if os.environ.get("HS_CAL") else {})}},   # calibration builds open it by default
     {"hs_editor@pause.hs_editor": {}}]},
-  "hs_fill": FILL,
   "hs_editor": {"type": "panel", "size": ["100%", "100%"], "bindings": [] if (os.environ.get("HS_CAL") or os.environ.get("HS_SHOT")) else [vis_tog("ed_open")], "controls": [
-    {"dim": {**box([0, 0, 0], 0.35), "size": ["100%", "100%"]}}, live_view, def_view, panel]}}
+    {"dim": {**box([0, 0, 0], 0.35), "size": ["100%", "100%"]}}, panel, chat_prev, cap_prev, fps_prev, cps_prev]}}
 
+if os.environ.get("HS_DBG"):   # test builds: the main menu lists the step each setting pack is on
+    json.dump({"namespace": "start", "start_screen_content": {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [
+        {"hs_dbg": {"type": "stack_panel", "orientation": "vertical", "size": [400, 90], "anchor_from": "top_left", "anchor_to": "top_left",
+                    "offset": [4, 4], "layer": 500, "controls": [
+            {f"d{k}": {"type": "label", "text": f"$hs_n_{k}", "localize": False, "color": [1, 1, 0], "shadow": True}} for k in SLIDERS]}}]
+          + ([{"hs_ed_test@pause.hs_editor": {"layer": 300}}] if os.environ.get("HS_EDTEST") else [])}]}},   # editor on the main menu
+        open(f"{RP}/ui/start_screen.json", "w"))
 for n, o in (("hud_screen", hud), ("pause_screen", pause)):
-    json.dump(o, open(f"{RP}/ui/{n}.json", "w"), indent=1)
+    json.dump(o, open(f"{RP}/ui/{n}.json", "w"), indent=None if n == "pause_screen" else 1, separators=(",", ":") if n == "pause_screen" else None)
 ENT_STATS = readout_entity.build(RP, VANILLA)
 print("readout entity:", ENT_STATS)
 
@@ -345,51 +469,56 @@ world.afterEvents.playerLeave.subscribe(({{ playerId }}) => {{ swings.delete(pla
 """)
 
 # ------------------------------------------------------------------ README
+SLIDER_LIST = "\n".join(f"   - HUD Suite {SLIDERS[k][0]}: " + ", ".join(SLIDERS[k][3](v) for v in SLIDERS[k][1])
+                        + f" (game's: {SLIDERS[k][3](SLIDERS[k][2])})" for k in SLIDERS)
 README_TXT = f"""HUD SUITE {VS}
 ==============
 FILES
- - HUDSuite_{TAG}.mcpack         = the resource pack (Minecraft 1.21.130 and newer).
- - HUDSuite_{TAG}.mcaddon        = the same pack + an optional script CPS line (behavior pack, 1.26.0+).
- - HUDSuite_{TAG}_legacy.mcpack  = for Minecraft 1.21.100 - 1.21.120.
+ - HUDSuite_{TAG}.mcaddon          = everything: HUD Suite, the 7 chat and captions setting packs
+                                     and the optional script CPS line (Minecraft 1.21.130 and newer).
+ - HUDSuite_{TAG}.mcpack           = HUD Suite alone.
+ - HUDSuite_{TAG}_layouts.mcaddon  = the 7 chat and captions setting packs alone.
+ - HUDSuite_{TAG}_legacy.mcaddon   = for Minecraft 1.21.100 - 1.21.120, with the 7 setting packs.
 INSTALL
  1. Open the file to import it. Older v3.x is replaced automatically.
- 2. Settings > Global Resources: activate "HUD Suite {VS}" and put it ABOVE UI Utils / Deese.
+ 2. Settings > Global Resources: activate HUD Suite and the HUD Suite setting packs you want
+    (Chat right, Chat up/down, Chat width, Chat height, Captions left, Captions up/down, Captions width).
+    Keep them ABOVE UI Utils / Deese.
+ The gear icons only show in Global Resources from the main menu, not inside a world.
 
-FPS + CPS COUNTERS
+SETTINGS (gear icons, saved by the game)
+ HUD Suite > gear: FPS and CPS counters.
  - Top right of the screen, FPS above CPS. Part of the HUD: same spot in every camera view.
+ - Show, size (50 - 300 %) and move left / down, for each counter.
  - FPS = 1 / frame time, smoothed, updated 4x per second.
- - CPS = arm swings started in the last second (hits and air clicks). The game starts a new swing
-   at most about 5 times a second, so faster clicking reads about 5.
- - Show, size and move each counter: Settings > Global Resources > HUD Suite > gear icon.
-   The game saves these.
+ - CPS = your arm swings started in the last second (hits and air clicks). Exact up to about
+   5 clicks a second; faster than that the game restarts the swing only partway through, so it stays around 5.
+ Each chat and captions setting is its own small pack with one slider (a pack has only one
+ slider the HUD can read). The last step of every slider is "Game default".
+{SLIDER_LIST}
+ Right / left = % of the way from the game's spot to the side wall.
+ Up / down = % of the way from the game's height to the top (-) or bottom (+) wall. 0 = the game's height.
 
 HUD EDITOR: Pause (ESC) > "HUD Editor" (top left). Click it again to close.
- - Blue box (chat): click the bar under it = width, the bar beside it = height.
- - Gold box (captions): click the bar under it = width.
- - Position rows: move chat right / down and captions left / up / down. The small map shows where.
- - Chat text buttons = chat text size.
- - Default: shows the default layout and values.
- The panel shows the value of every setting (names without the leading $).
+ Tabs: Chat, Captions, FPS, CPS. Every setting is there, with the same steps as its slider.
+ The boxes show where each thing goes. The editor is a preview: it resets when the menu closes.
+ To keep a change, set the same step on that setting's gear. Chat and captions rows start at the
+ steps the packs are on; FPS and CPS rows start at the defaults.
 
-SAVE CHAT / CAPTIONS SETTINGS
- Open %appdata%\\Minecraft Bedrock\\users\\shared\\games\\com.mojang\\resource_packs\\<HUD Suite folder>\\ui\\_global_variables.json
- and set the values the editor shows:
-   "$g_chat_max": ["100%", "50%"]    chat width, max height   (default ["100%", "50%"])
-   "$g_chat_offset": [0, 0]          chat position: right, down
-   "$g_chat_text_custom": false      true = use $g_chat_text  (default false = game setting)
-   "$g_chat_text": 1.0               chat text size           (default 1.0)
-   "$g_cap_size": ["30%", "100%"]    captions width           (default ["30%", "100%"])
-   "$g_cap_offset": [0, 0]           captions position: left (negative), down
-   "$g_cnt_anchor" / "$g_cnt_offset" / "$g_cnt_scale"  spot/size of the optional script CPS line
- Restart the game (or re-enter the world). To reset, put the defaults back.
+CHAT TEXT SIZE
+ The game's Chat Settings > Font Size works as usual. To force a size, open
+ %appdata%\\Minecraft Bedrock\\users\\shared\\games\\com.mojang\\resource_packs\\<HUD Suite folder>\\ui\\_global_variables.json
+ and set "$g_chat_text_custom": true and "$g_chat_text": 1.0 (text size). Restart the game.
 
 OPTIONAL SCRIPT CPS LINE (.mcaddon only)
  World > Edit > Behavior Packs: add "HUD Suite {VS} - CPS". It adds a line, "CPS n", counted by the
- game's swing event and sent through a hidden title.
+ game's swing event and sent through a hidden title. Only in worlds where you can add behavior packs.
+ Its spot and size: "$g_cnt_anchor", "$g_cnt_offset", "$g_cnt_scale" in the same file.
 
 LEGACY (1.21.100 - 1.21.120)
- Those versions have no pack settings, so the counters use the default spot and size. To change them,
- edit animations/hs_readout.animation.json in the pack: "position" and "scale" of hs_fps / hs_cps.
+ Chat and captions work the same way (the setting packs). Those versions have no pack settings,
+ so the counters use the default spot and size. To change them, edit
+ animations/hs_readout.animation.json in the pack: "position" and "scale" of hs_fps / hs_cps.
 
 CREDITS: title "preserved text" idea from LeGend077/json-ui-examples (MIT).
 """
@@ -401,11 +530,12 @@ open(f"{RP}/README.txt", "w").write(README_TXT)
 def all_text(p): return open(p).read()
 for f in os.listdir(f"{RP}/ui"):
     json.load(open(f"{RP}/ui/{f}"))
-pt = all_text(f"{RP}/ui/pause_screen.json")
+assert json.load(open(f"{RP}/ui/pause_screen.json")) == json.loads(json.dumps(pause))
+pt = json.dumps(pause)   # the file is written compact; the checks below read the default ": " spacing
 declared = set(re.findall(r'"\$toggle_view_binding_name": "([^"]+)"', pt))
 used = {u for u in re.findall(r'"source_control_name": "([^"]+)"', pt) if not u.startswith("$")} | set(re.findall(r'"\$fill_tog": "([^"]+)"', pt))
 assert used <= declared, ("undeclared sources", used - declared)
-assert declared - used <= {"ed_open", "ed_def"}, ("unused controls", declared - used)
+assert declared - used <= {"ed_open", "fv_0", "pv_0"}, ("unused controls", declared - used)
 assert "common.slider" not in pt, "no sliders on the pause screen (they can't change value there)"
 outer = set(re.findall(r'"([a-z_0-9]+)@common_toggles', pt))
 assert not (outer & declared), ("toggle control names collide with view-binding names", outer & declared)
@@ -416,17 +546,27 @@ assert hud_src == {"hs_cps_data"} and hud_src <= hud_names, ("hud sources", hud_
 assert "hs_cps_none" not in ht
 assert ht.count('"hs_cps_data": {') == 1, "data control must exist exactly once"
 # every config variable must be used by the HUD, and every $g_ variable the HUD uses must be in the config
-for v in CONFIG:
-    assert v in ht, ("config var unused", v)
-for v in set(re.findall(r'"(\$g_[a-z_]+)"', ht)):
-    assert v in CONFIG, ("hud var missing from config", v)
+ALL_VARS = {**CONFIG, **SLIDER_DEFAULTS}
+for v in ALL_VARS:
+    if not v.startswith("$hs_n_"):   # step names: shown by the gear dialog, not the UI
+        assert v in (ht if v.startswith("$g_") else pt), ("config var unused", v)
+for v in set(re.findall(r'"(\$g_[a-z_0-9]+)"', ht)):
+    assert v in ALL_VARS, ("hud var without a value", v)
+    assert v in CONFIG or f'"{v}|default"' in ht, ("hud var without a default", v)
+assert not set(CONFIG) & set(SLIDER_DEFAULTS), "HUD Suite's own config must not set a setting pack's variable"
 # chat_label must not hard-replace the engine's font scale
 assert '"font_scale_factor": "$g_chat_text"' not in ht
-# editor layout: control panel must not be centered over the previews
-assert '"anchor_from": "top_right"' in json.dumps(pause["hs_editor"]["controls"][3]["ctrl"])
+# editor: the preview boxes draw above the control panel, so a box behind the panel still shows
+assert [list(c)[0] for c in pause["hs_editor"]["controls"]] == ["dim", "ctrl", "chat_prev", "cap_prev", "fps_prev", "cps_prev"]
+assert pause["hs_editor"]["controls"][2]["chat_prev"]["layer"] > pause["hs_editor"]["controls"][1]["ctrl"]["layer"]
+# every layout has its gear slider step label, and every button default exists in the config
+for g, (_, vals, *_r) in SLIDERS.items():
+    for j in range(len(vals)):
+        assert f'"$hs_d_{g}_{j}|default"' in pt and f'"$hs_d_{g}_{j}"' in pt, (g, j)
+        assert f'"source_control_name": "{g}_{j}"' in pt, ("every step has a preview", g, j)
 imgs = len(re.findall(r'"type": "image"', pt)); kr = len(re.findall(r'"keep_ratio": false', pt))
 assert imgs == kr, ("editor images must not keep the texture ratio", imgs, kr)
-bad=[t for t in re.findall(r'"text": "([^"]*)"', pt+ht) if t.startswith("$")]
+bad=[t for t in re.findall(r'"text": "([^"]*)"', pt+ht) if t.startswith("$") and not (os.environ.get("HS_DBG") and t.startswith("$hs_n_"))]
 assert not bad, ("label text starting with $", bad)
 nolocal=len(re.findall(r'"type": "label"', pt+ht)); loc=len(re.findall(r'"localize": false', pt+ht))
 assert loc==nolocal, ("labels missing localize:false", nolocal, loc)
@@ -442,12 +582,42 @@ no_var_in_arrays(hud); no_var_in_arrays(pause)
 assert not [k for o in (hud, pause) for k in o if "/" in k], "path keys are not schema-valid"
 m3 = json.load(open(f"{RP}/manifest.json"))
 assert m3["format_version"] == 3 and m3["metadata"]["authors"] and isinstance(m3["header"]["version"], str)
-names = [x["name"] for x in m3["settings"] if "name" in x]
+set_names = [x["name"] for x in m3["settings"] if "name" in x]
 ent_txt = open(f"{RP}/entity/player.entity.json").read()
 rd_txt = open(f"{RP}/render_controllers/hs_readout.render_controllers.json").read() + open(f"{RP}/animations/hs_readout.animation.json").read()
-assert all(f"'{n}'" in rd_txt for n in names), "every pack setting must be read by the readout"
+assert all(f"'{n}'" in rd_txt for n in set_names), "every pack setting must be read by the readout"
 assert "pack_setting" not in ent_txt, "entity scripts must not read pack settings (the game rejects it there)"
 print("checks OK:", sorted(declared))
+
+# ------------------------------------------------------------------ setting packs (format 2: one subpack slider each)
+PACK_DIRS = {k: f"{BUILD}/HUDSuite_{SLIDERS[k][0].replace(' ', '_').replace('/', '_')}" for k in SLIDERS}
+for k, base in PACK_DIRS.items():
+    name, vals, dflt, *_ = SLIDERS[k]
+    os.makedirs(base)
+    shutil.copyfile(f"{RP}/pack_icon.png", f"{base}/pack_icon.png")
+    write_slider_pack(base, k)
+    subs = [{"folder_name": f, "name": n, "memory_tier": 0} for f, n, _ in SLIDER_PACKS[k]]
+    json.dump({"format_version": 2,
+      "header": {"name": f"HUD Suite {name} {VS}", "uuid": U(f"rp-{k}-header"), "version": list(VER), "min_engine_version": [1, 21, 100],
+        "description": f"{name} for HUD Suite. Gear icon = pick the step. Put it above HUD Suite."},
+      "modules": [{"type": "resources", "uuid": U(f"rp-{k}-module"), "version": list(VER)}],
+      "subpacks": subs,
+      "metadata": AUTHORS},
+      open(f"{base}/manifest.json", "w"), indent=2)
+    m = json.load(open(f"{base}/manifest.json"))
+    assert m["format_version"] == 2, "a chosen subpack only applies in a format 2 pack"
+    own = set(slider_vars(k, 0))
+    for folder, step, cfg in SLIDER_PACKS[k]:
+        sub = json.load(open(f"{base}/subpacks/{folder}/ui/_global_variables.json"))
+        assert set(sub) == own, (k, folder)   # only its own variables, so the packs don't undo each other
+        assert max(len("Resolution: " + step) for step in [step]) <= 66, ("step names must fit the gear dialog", step)
+    assert SLIDER_PACKS[k][-1][0] == "default" and SLIDER_PACKS[k][-1][2] == slider_vars(k, default_index(k)), "the game starts on the last step"
+    assert all(SLIDER_DEFAULTS[v] == x for v, x in slider_vars(k, default_index(k)).items()), "no pack = the game defaults"
+owners = [set(slider_vars(k, 0)) for k in SLIDERS]
+assert sum(len(o) for o in owners) == len(set().union(*owners)), "two setting packs set the same variable"
+assert set().union(*owners) == set(SLIDER_DEFAULTS)
+assert "subpacks" not in json.load(open(f"{RP}/manifest.json")), "a format 3 pack ignores the chosen subpack"
+print("setting packs:", {SLIDERS[k][0]: len(SLIDER_PACKS[k]) for k in SLIDERS})
 
 os.makedirs(OUTDIR, exist_ok=True)
 def add_tree(z, base, prefix):
@@ -458,30 +628,41 @@ def add_tree(z, base, prefix):
 addon = f"{OUTDIR}/HUDSuite_{TAG}.mcaddon"
 with zipfile.ZipFile(addon, "w", zipfile.ZIP_DEFLATED) as z:
     add_tree(z, RP, "HUDSuite_RP"); add_tree(z, BP, "HUDSuite_BP")
+    for d in PACK_DIRS.values(): add_tree(z, d, os.path.basename(d))
+layouts_pack = f"{OUTDIR}/HUDSuite_{TAG}_layouts.mcaddon"
+with zipfile.ZipFile(layouts_pack, "w", zipfile.ZIP_DEFLATED) as z:
+    for d in PACK_DIRS.values(): add_tree(z, d, os.path.basename(d))
 mcpack = f"{OUTDIR}/HUDSuite_{TAG}.mcpack"          # resource pack only: manifest at the zip root
 with zipfile.ZipFile(mcpack, "w", zipfile.ZIP_DEFLATED) as z:
     add_tree(z, RP, "")
 
 # ------------------------------------------------------------------ legacy pack: Minecraft 1.21.100 - 1.21.120
 # Same UI and counters; those versions have no pack settings (manifest v3), so the counters use the defaults.
+# Chat and captions come from the same setting packs.
 shutil.copytree(RP, RPL)
 for d in ("entity", "models", "render_controllers", "animations", "textures/entity"):
     shutil.rmtree(f"{RPL}/{d}")
+lp = f"{RPL}/ui/pause_screen.json"
+lpt = open(lp).read()
+assert lpt.count(CNT_WHERE) == 2
+open(lp, "w").write(lpt.replace(CNT_WHERE, CNT_WHERE_LEGACY))
 readout_entity.LEGACY = True
 LEGACY_STATS = readout_entity.build(RPL, VANILLA_LEGACY)
 readout_entity.LEGACY = False
 VARR = list(VER)
 json.dump({"format_version": 2,
   "header": {"name": f"HUD Suite {VS} (1.21.100-1.21.120)", "uuid": U("rp-legacy-header"), "version": VARR, "min_engine_version": [1, 21, 100],
-    "description": "For Minecraft 1.21.100 - 1.21.120. FPS + CPS counters on the HUD, chat and captions size and position, Pause > HUD Editor."},
+    "description": "For Minecraft 1.21.100 - 1.21.120. FPS + CPS counters on the HUD, chat and captions position and size, Pause > HUD Editor."},
   "modules": [{"type": "resources", "uuid": U("rp-legacy-module"), "version": VARR}],
   "metadata": AUTHORS},
   open(f"{RPL}/manifest.json", "w"), indent=2)
 lt = open(f"{RPL}/render_controllers/hs_readout.render_controllers.json").read() + open(f"{RPL}/animations/hs_readout.animation.json").read()
 assert "pack_setting" not in lt + open(f"{RPL}/entity/player.entity.json").read(), "legacy pack must not read pack settings"
 assert "melee_spear" not in json.dumps(json.load(open(f"{RPL}/entity/player.entity.json"))["minecraft:client_entity"]["description"]["animations"])
-legacy = f"{OUTDIR}/HUDSuite_{TAG}_legacy.mcpack"
+assert "subpacks" not in json.load(open(f"{RPL}/manifest.json"))
+legacy = f"{OUTDIR}/HUDSuite_{TAG}_legacy.mcaddon"
 with zipfile.ZipFile(legacy, "w", zipfile.ZIP_DEFLATED) as z:
-    add_tree(z, RPL, "")
-for f in (addon, mcpack, legacy):
+    add_tree(z, RPL, "HUDSuite_RP_legacy")
+    for d in PACK_DIRS.values(): add_tree(z, d, os.path.basename(d))
+for f in (addon, mcpack, layouts_pack, legacy):
     print("wrote", f, os.path.getsize(f))
