@@ -1,7 +1,7 @@
 name: Release
 
 # Runs on every push to main that touches the pack sources, and from the Actions tab ("Run workflow").
-# Builds the .mcpack / .mcaddon from source (build.py) and runs the tests every time.
+# Builds the .mcaddon files from source (build.py) and runs the tests every time.
 # Publishes a GitHub release tagged with the version in build.py (VER = [major, minor, patch]) only when
 # that version has not been released yet, so to ship a new release: bump VER, run build.py, commit to main.
 # Optional CurseForge upload: add the repo secret CURSEFORGE_TOKEN and the repo variable CURSEFORGE_ID.
@@ -63,7 +63,6 @@ jobs:
           python tests/test_readout_settings.py
           python tests/test_readout_fps_cps.py
           python tests/test_readout_fps_cps.py packs/HUDSuite_RP_legacy
-          node tests/cps_script/test.mjs
 
       - name: Check committed packs/ match build.py
         run: |
@@ -115,19 +114,18 @@ jobs:
             echo "::error::$TAG is older than $latest. Increase VER in build.py."
             exit 1
           fi
-          MCPACK=$(cd dist && ls *.mcpack); MCADDON=$(cd dist && ls *.mcaddon | grep -v -e _legacy -e _layouts)
-          LAYOUTS=$(cd dist && ls *_layouts.mcaddon); LEGACY=$(cd dist && ls *_legacy.mcaddon)
+          MCADDON=$(cd dist && ls *.mcaddon | grep -v _legacy); LEGACY=$(cd dist && ls *_legacy.mcaddon)
           {
             echo "## Downloads"
-            echo "- **$MCADDON**: everything: HUD Suite, the 8 chat and caption setting packs and the optional CPS behavior pack. Minecraft 1.21.130 and newer."
-            echo "- **$MCPACK**: HUD Suite alone (FPS + CPS counters, HUD Editor)."
-            echo "- **$LAYOUTS**: the 8 chat and caption setting packs alone (CHAT RIGHT, CHAT UP/DOWN, CHAT WIDTH, CHAT HEIGHT, CAPTION LEFT, CAPTION UP/DOWN, CAPTION WIDTH, CAPTION HEIGHT)."
-            echo "- **$LEGACY**: for Minecraft 1.21.100 - 1.21.120, with the 8 setting packs."
+            echo "- **$MCADDON**: HUD Suite and the 8 chat and caption setting packs (CHAT RIGHT, CHAT UP/DOWN, CHAT WIDTH, CHAT HEIGHT, CAPTION LEFT, CAPTION UP/DOWN, CAPTION WIDTH, CAPTION HEIGHT). Minecraft 1.21.130 and newer."
+            echo "- **$LEGACY**: the same for Minecraft 1.21.100 - 1.21.120."
+            echo
+            echo "Resource packs only: they work in your worlds, on servers and on Realms."
             echo
             echo "## Install"
             echo "1. Open the file to import it."
             echo "2. Settings → Global Resources: activate **HUD Suite** and the setting packs you want (CHAT RIGHT, CAPTION LEFT and so on), above UI Utils / Déesse UI."
-            echo "3. FPS and CPS: HUD Suite → gear icon. Each chat and caption setting: its own pack → gear icon. Pause → HUD Editor tries them all. Optional: add the HUD Suite - CPS behavior pack to a world so CPS counts every hit and block click."
+            echo "3. FPS and CPS: HUD Suite → gear icon. Each chat and caption setting: its own pack → gear icon. Pause → HUD Editor tries them all."
             if [ -n "$EXTRA" ]; then echo; echo "## Notes"; printf '%s\n' "$EXTRA"; fi
             echo
             echo "Full feature list and saving instructions: see the [README](https://github.com/$GITHUB_REPOSITORY#readme)."
@@ -136,10 +134,8 @@ jobs:
           } > notes.md
           gh release create "$TAG" dist/* --title "$NAME" --notes-file notes.md --target "$GITHUB_SHA" --latest
           echo "created=true" >> "$GITHUB_OUTPUT"
-          echo "mcpack=$MCPACK" >> "$GITHUB_OUTPUT"
           echo "mcaddon=$MCADDON" >> "$GITHUB_OUTPUT"
           echo "legacy=$LEGACY" >> "$GITHUB_OUTPUT"
-          echo "layouts=$LAYOUTS" >> "$GITHUB_OUTPUT"
 
       - name: Upload to CurseForge
         if: ${{ steps.release.outputs.created == 'true' && vars.CURSEFORGE_ID != '' }}
@@ -149,10 +145,8 @@ jobs:
           CF_ID: ${{ vars.CURSEFORGE_ID }}
           CF_VERSIONS: ${{ vars.CF_GAME_VERSIONS }}
           NAME: ${{ steps.ver.outputs.name }}
-          MCPACK: ${{ steps.release.outputs.mcpack }}
           MCADDON: ${{ steps.release.outputs.mcaddon }}
           LEGACY: ${{ steps.release.outputs.legacy }}
-          LAYOUTS: ${{ steps.release.outputs.layouts }}
         run: |
           set -euo pipefail
           if [ -z "$CF_TOKEN" ]; then
@@ -178,7 +172,5 @@ jobs:
           }
           main=$(upload "$MCADDON" "$NAME" '{}')
           echo "Main file $main"
-          upload "$MCPACK" "$NAME (HUD Suite only)" "{\"parentFileID\": $main}"
-          upload "$LAYOUTS" "$NAME (chat and caption settings only)" "{\"parentFileID\": $main}"
           upload "$LEGACY" "$NAME (1.21.100 - 1.21.120)" "{\"parentFileID\": $main}"
           echo "::notice::Uploaded $NAME to CurseForge project $CF_ID."

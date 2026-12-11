@@ -5,6 +5,7 @@
  "$g_kh_off_3": true,
  "$g_kh_off_4": true,
  "$g_kh_off_5": true,
+ "$g_kh_off_6": true,
  "$hs_d_kh": 1,
  "$hs_d_kh_0": false,
  "$hs_d_kh_1": true,
@@ -12,5 +13,6 @@
  "$hs_d_kh_3": false,
  "$hs_d_kh_4": false,
  "$hs_d_kh_5": false,
- "$hs_n_kh": "Caption height: 20% of the screen"
+ "$hs_d_kh_6": false,
+ "$hs_n_kh": "Caption height: 15% of the screen"
 }

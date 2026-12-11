@@ -1,11 +1,11 @@
 {
   "format_version": 2,
   "header": {
-    "name": "CHAT HEIGHT - HUD Suite v3.7",
+    "name": "\u00a79CHAT\u00a7r HEIGHT - HUD Suite v3.8",
     "uuid": "6453d3e7-78a5-479a-8188-007b88054b9b",
     "version": [
       3,
-      7,
+      8,
       0
     ],
     "min_engine_version": [
@@ -21,7 +21,7 @@
       "uuid": "e2de82fa-f03d-4677-954a-29a76a921b5e",
       "version": [
         3,
-        7,
+        8,
         0
       ]
     }
@@ -29,32 +29,42 @@
   "subpacks": [
     {
       "folder_name": "s0",
-      "name": "Chat height: 20% of the screen",
+      "name": "Chat height: 10% of the screen",
       "memory_tier": 0
     },
     {
       "folder_name": "s1",
-      "name": "Chat height: 30% of the screen",
+      "name": "Chat height: 20% of the screen",
       "memory_tier": 0
     },
     {
       "folder_name": "s2",
-      "name": "Chat height: 40% of the screen",
+      "name": "Chat height: 30% of the screen",
       "memory_tier": 0
     },
     {
       "folder_name": "s3",
-      "name": "Chat height: 50% of the screen",
+      "name": "Chat height: 40% of the screen",
       "memory_tier": 0
     },
     {
       "folder_name": "s4",
-      "name": "Chat height: 60% of the screen",
+      "name": "Chat height: 50% of the screen",
       "memory_tier": 0
     },
     {
       "folder_name": "s5",
+      "name": "Chat height: 60% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s6",
       "name": "Chat height: 80% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s7",
+      "name": "Chat height: 95% of the screen",
       "memory_tier": 0
     },
     {

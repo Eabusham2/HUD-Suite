@@ -1,11 +1,11 @@
 {
   "format_version": 2,
   "header": {
-    "name": "CAPTION LEFT - HUD Suite v3.7",
+    "name": "\u00a76CAPTION\u00a7r LEFT - HUD Suite v3.8",
     "uuid": "ad36a91a-2d04-42b1-a324-f61da715e3ae",
     "version": [
       3,
-      7,
+      8,
       0
     ],
     "min_engine_version": [
@@ -21,7 +21,7 @@
       "uuid": "b97f6c87-ddf0-4315-bb65-17b4cb4df69e",
       "version": [
         3,
-        7,
+        8,
         0
       ]
     }

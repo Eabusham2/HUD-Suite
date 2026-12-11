@@ -1,11 +1,11 @@
 {
   "format_version": 2,
   "header": {
-    "name": "CHAT UP/DOWN - HUD Suite v3.7",
+    "name": "\u00a79CHAT\u00a7r UP/DOWN - HUD Suite v3.8",
     "uuid": "0be50f6f-e3c9-4b70-93ba-f86e96633e98",
     "version": [
       3,
-      7,
+      8,
       0
     ],
     "min_engine_version": [
@@ -21,7 +21,7 @@
       "uuid": "b65f4b54-1056-4c89-8c57-e50c3f960606",
       "version": [
         3,
-        7,
+        8,
         0
       ]
     }

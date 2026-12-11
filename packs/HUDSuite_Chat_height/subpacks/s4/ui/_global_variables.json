@@ -5,6 +5,8 @@
  "$g_ch_off_3": true,
  "$g_ch_off_4": false,
  "$g_ch_off_5": true,
+ "$g_ch_off_6": true,
+ "$g_ch_off_7": true,
  "$hs_d_ch": 4,
  "$hs_d_ch_0": false,
  "$hs_d_ch_1": false,
@@ -12,5 +14,7 @@
  "$hs_d_ch_3": false,
  "$hs_d_ch_4": true,
  "$hs_d_ch_5": false,
- "$hs_n_ch": "Chat height: 60% of the screen"
+ "$hs_d_ch_6": false,
+ "$hs_d_ch_7": false,
+ "$hs_n_ch": "Chat height: 50% of the screen"
 }

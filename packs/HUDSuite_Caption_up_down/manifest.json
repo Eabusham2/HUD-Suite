@@ -1,11 +1,11 @@
 {
   "format_version": 2,
   "header": {
-    "name": "CAPTION UP/DOWN - HUD Suite v3.7",
+    "name": "\u00a76CAPTION\u00a7r UP/DOWN - HUD Suite v3.8",
     "uuid": "b55d7221-717a-4f2a-8023-a9b87db4e4e0",
     "version": [
       3,
-      7,
+      8,
       0
     ],
     "min_engine_version": [
@@ -21,7 +21,7 @@
       "uuid": "534a39f8-8042-4154-a28e-ecdf6503cb57",
       "version": [
         3,
-        7,
+        8,
         0
       ]
     }

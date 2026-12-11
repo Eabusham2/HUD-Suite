@@ -1,11 +1,11 @@
 {
   "format_version": 2,
   "header": {
-    "name": "CHAT RIGHT - HUD Suite v3.7",
+    "name": "\u00a79CHAT\u00a7r RIGHT - HUD Suite v3.8",
     "uuid": "75417a4d-7b74-472a-92de-f98fa2eadb55",
     "version": [
       3,
-      7,
+      8,
       0
     ],
     "min_engine_version": [
@@ -21,7 +21,7 @@
       "uuid": "d82e63ea-f4c1-4b8d-b4d1-a6e8e798c640",
       "version": [
         3,
-        7,
+        8,
         0
       ]
     }

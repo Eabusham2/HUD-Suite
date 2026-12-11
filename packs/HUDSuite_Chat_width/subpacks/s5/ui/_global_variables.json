@@ -5,6 +5,8 @@
  "$g_cw_off_3": true,
  "$g_cw_off_4": true,
  "$g_cw_off_5": false,
+ "$g_cw_off_6": true,
+ "$g_cw_off_7": true,
  "$hs_d_cw": 5,
  "$hs_d_cw_0": false,
  "$hs_d_cw_1": false,
@@ -12,5 +14,7 @@
  "$hs_d_cw_3": false,
  "$hs_d_cw_4": false,
  "$hs_d_cw_5": true,
- "$hs_n_cw": "Chat width: 80% of the screen"
+ "$hs_d_cw_6": false,
+ "$hs_d_cw_7": false,
+ "$hs_n_cw": "Chat width: 60% of the screen"
 }

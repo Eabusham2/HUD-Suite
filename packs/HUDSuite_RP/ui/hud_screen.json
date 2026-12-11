@@ -21,16 +21,20 @@
   "$g_chat_box_anchor|default": "top_left",
   "$g_cw_off_0|default": true,
   "$g_cw_off_1|default": true,
-  "$g_cw_off_2|default": false,
-  "$g_cw_off_3|default": true,
+  "$g_cw_off_2|default": true,
+  "$g_cw_off_3|default": false,
   "$g_cw_off_4|default": true,
   "$g_cw_off_5|default": true,
+  "$g_cw_off_6|default": true,
+  "$g_cw_off_7|default": true,
   "$g_ch_off_0|default": true,
   "$g_ch_off_1|default": true,
   "$g_ch_off_2|default": true,
-  "$g_ch_off_3|default": false,
-  "$g_ch_off_4|default": true,
+  "$g_ch_off_3|default": true,
+  "$g_ch_off_4|default": false,
   "$g_ch_off_5|default": true,
+  "$g_ch_off_6|default": true,
+  "$g_ch_off_7|default": true,
   "bindings": [
    {
     "binding_name": "#editor_chat_visible",
@@ -43,7 +47,7 @@
     "hs_cw0": {
      "type": "panel",
      "size": [
-      "75%",
+      "90%",
       "100%"
      ],
      "ignored": "$g_cw_off_0",
@@ -52,7 +56,7 @@
        "hs_chat_slot": {
         "type": "panel",
         "size": [
-         "33.333%",
+         "11.111%",
          "100%"
         ],
         "offset": "$g_chat_x_off",
@@ -71,9 +75,69 @@
               "type": "panel",
               "size": [
                "100%",
-               "80%"
+               "90%"
               ],
               "ignored": "$g_ch_off_0",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "11.111%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch1": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "80%"
+              ],
+              "ignored": "$g_ch_off_1",
               "controls": [
                {
                 "hs_chat_region": {
@@ -127,13 +191,13 @@
              }
             },
             {
-             "hs_ch1": {
+             "hs_ch2": {
               "type": "panel",
               "size": [
                "100%",
                "70%"
               ],
-              "ignored": "$g_ch_off_1",
+              "ignored": "$g_ch_off_2",
               "controls": [
                {
                 "hs_chat_region": {
@@ -187,13 +251,13 @@
              }
             },
             {
-             "hs_ch2": {
+             "hs_ch3": {
               "type": "panel",
               "size": [
                "100%",
                "60%"
               ],
-              "ignored": "$g_ch_off_2",
+              "ignored": "$g_ch_off_3",
               "controls": [
                {
                 "hs_chat_region": {
@@ -247,13 +311,13 @@
              }
             },
             {
-             "hs_ch3": {
+             "hs_ch4": {
               "type": "panel",
               "size": [
                "100%",
                "50%"
               ],
-              "ignored": "$g_ch_off_3",
+              "ignored": "$g_ch_off_4",
               "controls": [
                {
                 "hs_chat_region": {
@@ -307,13 +371,13 @@
              }
             },
             {
-             "hs_ch4": {
+             "hs_ch5": {
               "type": "panel",
               "size": [
                "100%",
                "40%"
               ],
-              "ignored": "$g_ch_off_4",
+              "ignored": "$g_ch_off_5",
               "controls": [
                {
                 "hs_chat_region": {
@@ -367,13 +431,13 @@
              }
             },
             {
-             "hs_ch5": {
+             "hs_ch6": {
               "type": "panel",
               "size": [
                "100%",
                "20%"
               ],
-              "ignored": "$g_ch_off_5",
+              "ignored": "$g_ch_off_6",
               "controls": [
                {
                 "hs_chat_region": {
@@ -381,6 +445,66 @@
                  "size": [
                   "100%",
                   "400%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch7": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "5%"
+              ],
+              "ignored": "$g_ch_off_7",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "1900%"
                  ],
                  "offset": "$g_chat_y_off",
                  "controls": [
@@ -445,7 +569,7 @@
     "hs_cw1": {
      "type": "panel",
      "size": [
-      "70%",
+      "80%",
       "100%"
      ],
      "ignored": "$g_cw_off_1",
@@ -454,7 +578,7 @@
        "hs_chat_slot": {
         "type": "panel",
         "size": [
-         "42.857%",
+         "25%",
          "100%"
         ],
         "offset": "$g_chat_x_off",
@@ -473,9 +597,69 @@
               "type": "panel",
               "size": [
                "100%",
-               "80%"
+               "90%"
               ],
               "ignored": "$g_ch_off_0",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "11.111%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch1": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "80%"
+              ],
+              "ignored": "$g_ch_off_1",
               "controls": [
                {
                 "hs_chat_region": {
@@ -529,13 +713,13 @@
              }
             },
             {
-             "hs_ch1": {
+             "hs_ch2": {
               "type": "panel",
               "size": [
                "100%",
                "70%"
               ],
-              "ignored": "$g_ch_off_1",
+              "ignored": "$g_ch_off_2",
               "controls": [
                {
                 "hs_chat_region": {
@@ -589,13 +773,13 @@
              }
             },
             {
-             "hs_ch2": {
+             "hs_ch3": {
               "type": "panel",
               "size": [
                "100%",
                "60%"
               ],
-              "ignored": "$g_ch_off_2",
+              "ignored": "$g_ch_off_3",
               "controls": [
                {
                 "hs_chat_region": {
@@ -649,13 +833,13 @@
              }
             },
             {
-             "hs_ch3": {
+             "hs_ch4": {
               "type": "panel",
               "size": [
                "100%",
                "50%"
               ],
-              "ignored": "$g_ch_off_3",
+              "ignored": "$g_ch_off_4",
               "controls": [
                {
                 "hs_chat_region": {
@@ -709,13 +893,13 @@
              }
             },
             {
-             "hs_ch4": {
+             "hs_ch5": {
               "type": "panel",
               "size": [
                "100%",
                "40%"
               ],
-              "ignored": "$g_ch_off_4",
+              "ignored": "$g_ch_off_5",
               "controls": [
                {
                 "hs_chat_region": {
@@ -769,13 +953,13 @@
              }
             },
             {
-             "hs_ch5": {
+             "hs_ch6": {
               "type": "panel",
               "size": [
                "100%",
                "20%"
               ],
-              "ignored": "$g_ch_off_5",
+              "ignored": "$g_ch_off_6",
               "controls": [
                {
                 "hs_chat_region": {
@@ -783,6 +967,66 @@
                  "size": [
                   "100%",
                   "400%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch7": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "5%"
+              ],
+              "ignored": "$g_ch_off_7",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "1900%"
                  ],
                  "offset": "$g_chat_y_off",
                  "controls": [
@@ -847,7 +1091,7 @@
     "hs_cw2": {
      "type": "panel",
      "size": [
-      "60%",
+      "70%",
       "100%"
      ],
      "ignored": "$g_cw_off_2",
@@ -856,7 +1100,7 @@
        "hs_chat_slot": {
         "type": "panel",
         "size": [
-         "66.667%",
+         "42.857%",
          "100%"
         ],
         "offset": "$g_chat_x_off",
@@ -875,9 +1119,69 @@
               "type": "panel",
               "size": [
                "100%",
-               "80%"
+               "90%"
               ],
               "ignored": "$g_ch_off_0",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "11.111%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch1": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "80%"
+              ],
+              "ignored": "$g_ch_off_1",
               "controls": [
                {
                 "hs_chat_region": {
@@ -931,13 +1235,13 @@
              }
             },
             {
-             "hs_ch1": {
+             "hs_ch2": {
               "type": "panel",
               "size": [
                "100%",
                "70%"
               ],
-              "ignored": "$g_ch_off_1",
+              "ignored": "$g_ch_off_2",
               "controls": [
                {
                 "hs_chat_region": {
@@ -991,13 +1295,13 @@
              }
             },
             {
-             "hs_ch2": {
+             "hs_ch3": {
               "type": "panel",
               "size": [
                "100%",
                "60%"
               ],
-              "ignored": "$g_ch_off_2",
+              "ignored": "$g_ch_off_3",
               "controls": [
                {
                 "hs_chat_region": {
@@ -1051,13 +1355,13 @@
              }
             },
             {
-             "hs_ch3": {
+             "hs_ch4": {
               "type": "panel",
               "size": [
                "100%",
                "50%"
               ],
-              "ignored": "$g_ch_off_3",
+              "ignored": "$g_ch_off_4",
               "controls": [
                {
                 "hs_chat_region": {
@@ -1111,13 +1415,13 @@
              }
             },
             {
-             "hs_ch4": {
+             "hs_ch5": {
               "type": "panel",
               "size": [
                "100%",
                "40%"
               ],
-              "ignored": "$g_ch_off_4",
+              "ignored": "$g_ch_off_5",
               "controls": [
                {
                 "hs_chat_region": {
@@ -1171,13 +1475,13 @@
              }
             },
             {
-             "hs_ch5": {
+             "hs_ch6": {
               "type": "panel",
               "size": [
                "100%",
                "20%"
               ],
-              "ignored": "$g_ch_off_5",
+              "ignored": "$g_ch_off_6",
               "controls": [
                {
                 "hs_chat_region": {
@@ -1185,6 +1489,66 @@
                  "size": [
                   "100%",
                   "400%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch7": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "5%"
+              ],
+              "ignored": "$g_ch_off_7",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "1900%"
                  ],
                  "offset": "$g_chat_y_off",
                  "controls": [
@@ -1249,7 +1613,7 @@
     "hs_cw3": {
      "type": "panel",
      "size": [
-      "50%",
+      "60%",
       "100%"
      ],
      "ignored": "$g_cw_off_3",
@@ -1258,7 +1622,7 @@
        "hs_chat_slot": {
         "type": "panel",
         "size": [
-         "100%",
+         "66.667%",
          "100%"
         ],
         "offset": "$g_chat_x_off",
@@ -1277,9 +1641,69 @@
               "type": "panel",
               "size": [
                "100%",
-               "80%"
+               "90%"
               ],
               "ignored": "$g_ch_off_0",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "11.111%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch1": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "80%"
+              ],
+              "ignored": "$g_ch_off_1",
               "controls": [
                {
                 "hs_chat_region": {
@@ -1333,13 +1757,13 @@
              }
             },
             {
-             "hs_ch1": {
+             "hs_ch2": {
               "type": "panel",
               "size": [
                "100%",
                "70%"
               ],
-              "ignored": "$g_ch_off_1",
+              "ignored": "$g_ch_off_2",
               "controls": [
                {
                 "hs_chat_region": {
@@ -1393,13 +1817,13 @@
              }
             },
             {
-             "hs_ch2": {
+             "hs_ch3": {
               "type": "panel",
               "size": [
                "100%",
                "60%"
               ],
-              "ignored": "$g_ch_off_2",
+              "ignored": "$g_ch_off_3",
               "controls": [
                {
                 "hs_chat_region": {
@@ -1453,13 +1877,13 @@
              }
             },
             {
-             "hs_ch3": {
+             "hs_ch4": {
               "type": "panel",
               "size": [
                "100%",
                "50%"
               ],
-              "ignored": "$g_ch_off_3",
+              "ignored": "$g_ch_off_4",
               "controls": [
                {
                 "hs_chat_region": {
@@ -1513,13 +1937,13 @@
              }
             },
             {
-             "hs_ch4": {
+             "hs_ch5": {
               "type": "panel",
               "size": [
                "100%",
                "40%"
               ],
-              "ignored": "$g_ch_off_4",
+              "ignored": "$g_ch_off_5",
               "controls": [
                {
                 "hs_chat_region": {
@@ -1573,13 +1997,13 @@
              }
             },
             {
-             "hs_ch5": {
+             "hs_ch6": {
               "type": "panel",
               "size": [
                "100%",
                "20%"
               ],
-              "ignored": "$g_ch_off_5",
+              "ignored": "$g_ch_off_6",
               "controls": [
                {
                 "hs_chat_region": {
@@ -1587,6 +2011,66 @@
                  "size": [
                   "100%",
                   "400%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch7": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "5%"
+              ],
+              "ignored": "$g_ch_off_7",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "1900%"
                  ],
                  "offset": "$g_chat_y_off",
                  "controls": [
@@ -1651,7 +2135,7 @@
     "hs_cw4": {
      "type": "panel",
      "size": [
-      "40%",
+      "50%",
       "100%"
      ],
      "ignored": "$g_cw_off_4",
@@ -1660,7 +2144,7 @@
        "hs_chat_slot": {
         "type": "panel",
         "size": [
-         "150%",
+         "100%",
          "100%"
         ],
         "offset": "$g_chat_x_off",
@@ -1679,9 +2163,69 @@
               "type": "panel",
               "size": [
                "100%",
-               "80%"
+               "90%"
               ],
               "ignored": "$g_ch_off_0",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "11.111%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch1": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "80%"
+              ],
+              "ignored": "$g_ch_off_1",
               "controls": [
                {
                 "hs_chat_region": {
@@ -1735,13 +2279,13 @@
              }
             },
             {
-             "hs_ch1": {
+             "hs_ch2": {
               "type": "panel",
               "size": [
                "100%",
                "70%"
               ],
-              "ignored": "$g_ch_off_1",
+              "ignored": "$g_ch_off_2",
               "controls": [
                {
                 "hs_chat_region": {
@@ -1795,13 +2339,13 @@
              }
             },
             {
-             "hs_ch2": {
+             "hs_ch3": {
               "type": "panel",
               "size": [
                "100%",
                "60%"
               ],
-              "ignored": "$g_ch_off_2",
+              "ignored": "$g_ch_off_3",
               "controls": [
                {
                 "hs_chat_region": {
@@ -1855,13 +2399,13 @@
              }
             },
             {
-             "hs_ch3": {
+             "hs_ch4": {
               "type": "panel",
               "size": [
                "100%",
                "50%"
               ],
-              "ignored": "$g_ch_off_3",
+              "ignored": "$g_ch_off_4",
               "controls": [
                {
                 "hs_chat_region": {
@@ -1915,13 +2459,13 @@
              }
             },
             {
-             "hs_ch4": {
+             "hs_ch5": {
               "type": "panel",
               "size": [
                "100%",
                "40%"
               ],
-              "ignored": "$g_ch_off_4",
+              "ignored": "$g_ch_off_5",
               "controls": [
                {
                 "hs_chat_region": {
@@ -1975,13 +2519,13 @@
              }
             },
             {
-             "hs_ch5": {
+             "hs_ch6": {
               "type": "panel",
               "size": [
                "100%",
                "20%"
               ],
-              "ignored": "$g_ch_off_5",
+              "ignored": "$g_ch_off_6",
               "controls": [
                {
                 "hs_chat_region": {
@@ -1989,6 +2533,66 @@
                  "size": [
                   "100%",
                   "400%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch7": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "5%"
+              ],
+              "ignored": "$g_ch_off_7",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "1900%"
                  ],
                  "offset": "$g_chat_y_off",
                  "controls": [
@@ -2053,7 +2657,7 @@
     "hs_cw5": {
      "type": "panel",
      "size": [
-      "20%",
+      "40%",
       "100%"
      ],
      "ignored": "$g_cw_off_5",
@@ -2062,7 +2666,7 @@
        "hs_chat_slot": {
         "type": "panel",
         "size": [
-         "400%",
+         "150%",
          "100%"
         ],
         "offset": "$g_chat_x_off",
@@ -2081,9 +2685,69 @@
               "type": "panel",
               "size": [
                "100%",
-               "80%"
+               "90%"
               ],
               "ignored": "$g_ch_off_0",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "11.111%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch1": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "80%"
+              ],
+              "ignored": "$g_ch_off_1",
               "controls": [
                {
                 "hs_chat_region": {
@@ -2137,13 +2801,13 @@
              }
             },
             {
-             "hs_ch1": {
+             "hs_ch2": {
               "type": "panel",
               "size": [
                "100%",
                "70%"
               ],
-              "ignored": "$g_ch_off_1",
+              "ignored": "$g_ch_off_2",
               "controls": [
                {
                 "hs_chat_region": {
@@ -2197,13 +2861,13 @@
              }
             },
             {
-             "hs_ch2": {
+             "hs_ch3": {
               "type": "panel",
               "size": [
                "100%",
                "60%"
               ],
-              "ignored": "$g_ch_off_2",
+              "ignored": "$g_ch_off_3",
               "controls": [
                {
                 "hs_chat_region": {
@@ -2257,13 +2921,13 @@
              }
             },
             {
-             "hs_ch3": {
+             "hs_ch4": {
               "type": "panel",
               "size": [
                "100%",
                "50%"
               ],
-              "ignored": "$g_ch_off_3",
+              "ignored": "$g_ch_off_4",
               "controls": [
                {
                 "hs_chat_region": {
@@ -2317,13 +2981,13 @@
              }
             },
             {
-             "hs_ch4": {
+             "hs_ch5": {
               "type": "panel",
               "size": [
                "100%",
                "40%"
               ],
-              "ignored": "$g_ch_off_4",
+              "ignored": "$g_ch_off_5",
               "controls": [
                {
                 "hs_chat_region": {
@@ -2377,11 +3041,473 @@
              }
             },
             {
-             "hs_ch5": {
+             "hs_ch6": {
               "type": "panel",
               "size": [
                "100%",
                "20%"
+              ],
+              "ignored": "$g_ch_off_6",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "400%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch7": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "5%"
+              ],
+              "ignored": "$g_ch_off_7",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "1900%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            }
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left"
+          }
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left"
+       }
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left"
+    }
+   },
+   {
+    "hs_cw6": {
+     "type": "panel",
+     "size": [
+      "20%",
+      "100%"
+     ],
+     "ignored": "$g_cw_off_6",
+     "controls": [
+      {
+       "hs_chat_slot": {
+        "type": "panel",
+        "size": [
+         "400%",
+         "100%"
+        ],
+        "offset": "$g_chat_x_off",
+        "controls": [
+         {
+          "hs_chat_down": {
+           "type": "panel",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "offset": "$g_chat_y_px",
+           "controls": [
+            {
+             "hs_ch0": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "90%"
+              ],
+              "ignored": "$g_ch_off_0",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "11.111%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch1": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "80%"
+              ],
+              "ignored": "$g_ch_off_1",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "25%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch2": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "70%"
+              ],
+              "ignored": "$g_ch_off_2",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "42.857%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch3": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "60%"
+              ],
+              "ignored": "$g_ch_off_3",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "66.667%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch4": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "50%"
+              ],
+              "ignored": "$g_ch_off_4",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "100%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch5": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "40%"
               ],
               "ignored": "$g_ch_off_5",
               "controls": [
@@ -2390,7 +3516,649 @@
                  "type": "panel",
                  "size": [
                   "100%",
+                  "150%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch6": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "20%"
+              ],
+              "ignored": "$g_ch_off_6",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
                   "400%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch7": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "5%"
+              ],
+              "ignored": "$g_ch_off_7",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "1900%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            }
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left"
+          }
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left"
+       }
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left"
+    }
+   },
+   {
+    "hs_cw7": {
+     "type": "panel",
+     "size": [
+      "5%",
+      "100%"
+     ],
+     "ignored": "$g_cw_off_7",
+     "controls": [
+      {
+       "hs_chat_slot": {
+        "type": "panel",
+        "size": [
+         "1900%",
+         "100%"
+        ],
+        "offset": "$g_chat_x_off",
+        "controls": [
+         {
+          "hs_chat_down": {
+           "type": "panel",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "offset": "$g_chat_y_px",
+           "controls": [
+            {
+             "hs_ch0": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "90%"
+              ],
+              "ignored": "$g_ch_off_0",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "11.111%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch1": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "80%"
+              ],
+              "ignored": "$g_ch_off_1",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "25%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch2": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "70%"
+              ],
+              "ignored": "$g_ch_off_2",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "42.857%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch3": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "60%"
+              ],
+              "ignored": "$g_ch_off_3",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "66.667%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch4": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "50%"
+              ],
+              "ignored": "$g_ch_off_4",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "100%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch5": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "40%"
+              ],
+              "ignored": "$g_ch_off_5",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "150%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch6": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "20%"
+              ],
+              "ignored": "$g_ch_off_6",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "400%"
+                 ],
+                 "offset": "$g_chat_y_off",
+                 "controls": [
+                  {
+                   "hs_chat_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_chat_box_anchor",
+                    "anchor_to": "$g_chat_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "bottom_left",
+                       "anchor_to": "bottom_left",
+                       "factory": {
+                        "name": "chat_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "chat_item": "chat_item@hud.chat_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_left",
+                 "anchor_to": "top_left"
+                }
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left"
+             }
+            },
+            {
+             "hs_ch7": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "5%"
+              ],
+              "ignored": "$g_ch_off_7",
+              "controls": [
+               {
+                "hs_chat_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "1900%"
                  ],
                  "offset": "$g_chat_y_off",
                  "controls": [
@@ -2474,21 +4242,24 @@
   "$g_cap_box_anchor|default": "top_right",
   "$g_kw_off_0|default": true,
   "$g_kw_off_1|default": true,
-  "$g_kw_off_2|default": false,
+  "$g_kw_off_2|default": true,
   "$g_kw_off_3|default": true,
-  "$g_kw_off_4|default": true,
+  "$g_kw_off_4|default": false,
+  "$g_kw_off_5|default": true,
+  "$g_kw_off_6|default": true,
   "$g_kh_off_0|default": true,
   "$g_kh_off_1|default": true,
-  "$g_kh_off_2|default": false,
-  "$g_kh_off_3|default": true,
+  "$g_kh_off_2|default": true,
+  "$g_kh_off_3|default": false,
   "$g_kh_off_4|default": true,
   "$g_kh_off_5|default": true,
+  "$g_kh_off_6|default": true,
   "controls": [
    {
     "hs_kw0": {
      "type": "panel",
      "size": [
-      "80%",
+      "90%",
       "100%"
      ],
      "ignored": "$g_kw_off_0",
@@ -2497,7 +4268,7 @@
        "hs_cap_slot": {
         "type": "panel",
         "size": [
-         "25%",
+         "11.111%",
          "100%"
         ],
         "offset": "$g_cap_x_off",
@@ -2516,9 +4287,69 @@
               "type": "panel",
               "size": [
                "100%",
-               "85%"
+               "90%"
               ],
               "ignored": "$g_kh_off_0",
+              "controls": [
+               {
+                "hs_cap_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "11.111%"
+                 ],
+                 "offset": "$g_cap_y_off",
+                 "controls": [
+                  {
+                   "hs_cap_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_cap_box_anchor",
+                    "anchor_to": "$g_cap_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "$g_cap_box_anchor",
+                       "anchor_to": "$g_cap_box_anchor",
+                       "factory": {
+                        "name": "subtitle_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "subtitle_item": "subtitle_item@hud.subtitle_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_right",
+                 "anchor_to": "top_right"
+                }
+               }
+              ],
+              "anchor_from": "top_right",
+              "anchor_to": "top_right"
+             }
+            },
+            {
+             "hs_kh1": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "85%"
+              ],
+              "ignored": "$g_kh_off_1",
               "controls": [
                {
                 "hs_cap_region": {
@@ -2572,13 +4403,13 @@
              }
             },
             {
-             "hs_kh1": {
+             "hs_kh2": {
               "type": "panel",
               "size": [
                "100%",
                "80%"
               ],
-              "ignored": "$g_kh_off_1",
+              "ignored": "$g_kh_off_2",
               "controls": [
                {
                 "hs_cap_region": {
@@ -2632,13 +4463,13 @@
              }
             },
             {
-             "hs_kh2": {
+             "hs_kh3": {
               "type": "panel",
               "size": [
                "100%",
                "70%"
               ],
-              "ignored": "$g_kh_off_2",
+              "ignored": "$g_kh_off_3",
               "controls": [
                {
                 "hs_cap_region": {
@@ -2692,13 +4523,13 @@
              }
             },
             {
-             "hs_kh3": {
+             "hs_kh4": {
               "type": "panel",
               "size": [
                "100%",
                "60%"
               ],
-              "ignored": "$g_kh_off_3",
+              "ignored": "$g_kh_off_4",
               "controls": [
                {
                 "hs_cap_region": {
@@ -2752,13 +4583,13 @@
              }
             },
             {
-             "hs_kh4": {
+             "hs_kh5": {
               "type": "panel",
               "size": [
                "100%",
                "50%"
               ],
-              "ignored": "$g_kh_off_4",
+              "ignored": "$g_kh_off_5",
               "controls": [
                {
                 "hs_cap_region": {
@@ -2812,13 +4643,13 @@
              }
             },
             {
-             "hs_kh5": {
+             "hs_kh6": {
               "type": "panel",
               "size": [
                "100%",
                "40%"
               ],
-              "ignored": "$g_kh_off_5",
+              "ignored": "$g_kh_off_6",
               "controls": [
                {
                 "hs_cap_region": {
@@ -2890,7 +4721,7 @@
     "hs_kw1": {
      "type": "panel",
      "size": [
-      "75%",
+      "85%",
       "100%"
      ],
      "ignored": "$g_kw_off_1",
@@ -2899,7 +4730,7 @@
        "hs_cap_slot": {
         "type": "panel",
         "size": [
-         "33.333%",
+         "17.647%",
          "100%"
         ],
         "offset": "$g_cap_x_off",
@@ -2918,9 +4749,69 @@
               "type": "panel",
               "size": [
                "100%",
-               "85%"
+               "90%"
               ],
               "ignored": "$g_kh_off_0",
+              "controls": [
+               {
+                "hs_cap_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "11.111%"
+                 ],
+                 "offset": "$g_cap_y_off",
+                 "controls": [
+                  {
+                   "hs_cap_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_cap_box_anchor",
+                    "anchor_to": "$g_cap_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "$g_cap_box_anchor",
+                       "anchor_to": "$g_cap_box_anchor",
+                       "factory": {
+                        "name": "subtitle_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "subtitle_item": "subtitle_item@hud.subtitle_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_right",
+                 "anchor_to": "top_right"
+                }
+               }
+              ],
+              "anchor_from": "top_right",
+              "anchor_to": "top_right"
+             }
+            },
+            {
+             "hs_kh1": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "85%"
+              ],
+              "ignored": "$g_kh_off_1",
               "controls": [
                {
                 "hs_cap_region": {
@@ -2974,13 +4865,13 @@
              }
             },
             {
-             "hs_kh1": {
+             "hs_kh2": {
               "type": "panel",
               "size": [
                "100%",
                "80%"
               ],
-              "ignored": "$g_kh_off_1",
+              "ignored": "$g_kh_off_2",
               "controls": [
                {
                 "hs_cap_region": {
@@ -3034,13 +4925,13 @@
              }
             },
             {
-             "hs_kh2": {
+             "hs_kh3": {
               "type": "panel",
               "size": [
                "100%",
                "70%"
               ],
-              "ignored": "$g_kh_off_2",
+              "ignored": "$g_kh_off_3",
               "controls": [
                {
                 "hs_cap_region": {
@@ -3094,13 +4985,13 @@
              }
             },
             {
-             "hs_kh3": {
+             "hs_kh4": {
               "type": "panel",
               "size": [
                "100%",
                "60%"
               ],
-              "ignored": "$g_kh_off_3",
+              "ignored": "$g_kh_off_4",
               "controls": [
                {
                 "hs_cap_region": {
@@ -3154,13 +5045,13 @@
              }
             },
             {
-             "hs_kh4": {
+             "hs_kh5": {
               "type": "panel",
               "size": [
                "100%",
                "50%"
               ],
-              "ignored": "$g_kh_off_4",
+              "ignored": "$g_kh_off_5",
               "controls": [
                {
                 "hs_cap_region": {
@@ -3214,13 +5105,13 @@
              }
             },
             {
-             "hs_kh5": {
+             "hs_kh6": {
               "type": "panel",
               "size": [
                "100%",
                "40%"
               ],
-              "ignored": "$g_kh_off_5",
+              "ignored": "$g_kh_off_6",
               "controls": [
                {
                 "hs_cap_region": {
@@ -3292,7 +5183,7 @@
     "hs_kw2": {
      "type": "panel",
      "size": [
-      "70%",
+      "80%",
       "100%"
      ],
      "ignored": "$g_kw_off_2",
@@ -3301,7 +5192,7 @@
        "hs_cap_slot": {
         "type": "panel",
         "size": [
-         "42.857%",
+         "25%",
          "100%"
         ],
         "offset": "$g_cap_x_off",
@@ -3320,9 +5211,69 @@
               "type": "panel",
               "size": [
                "100%",
-               "85%"
+               "90%"
               ],
               "ignored": "$g_kh_off_0",
+              "controls": [
+               {
+                "hs_cap_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "11.111%"
+                 ],
+                 "offset": "$g_cap_y_off",
+                 "controls": [
+                  {
+                   "hs_cap_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_cap_box_anchor",
+                    "anchor_to": "$g_cap_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "$g_cap_box_anchor",
+                       "anchor_to": "$g_cap_box_anchor",
+                       "factory": {
+                        "name": "subtitle_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "subtitle_item": "subtitle_item@hud.subtitle_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_right",
+                 "anchor_to": "top_right"
+                }
+               }
+              ],
+              "anchor_from": "top_right",
+              "anchor_to": "top_right"
+             }
+            },
+            {
+             "hs_kh1": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "85%"
+              ],
+              "ignored": "$g_kh_off_1",
               "controls": [
                {
                 "hs_cap_region": {
@@ -3376,13 +5327,13 @@
              }
             },
             {
-             "hs_kh1": {
+             "hs_kh2": {
               "type": "panel",
               "size": [
                "100%",
                "80%"
               ],
-              "ignored": "$g_kh_off_1",
+              "ignored": "$g_kh_off_2",
               "controls": [
                {
                 "hs_cap_region": {
@@ -3436,13 +5387,13 @@
              }
             },
             {
-             "hs_kh2": {
+             "hs_kh3": {
               "type": "panel",
               "size": [
                "100%",
                "70%"
               ],
-              "ignored": "$g_kh_off_2",
+              "ignored": "$g_kh_off_3",
               "controls": [
                {
                 "hs_cap_region": {
@@ -3496,13 +5447,13 @@
              }
             },
             {
-             "hs_kh3": {
+             "hs_kh4": {
               "type": "panel",
               "size": [
                "100%",
                "60%"
               ],
-              "ignored": "$g_kh_off_3",
+              "ignored": "$g_kh_off_4",
               "controls": [
                {
                 "hs_cap_region": {
@@ -3556,13 +5507,13 @@
              }
             },
             {
-             "hs_kh4": {
+             "hs_kh5": {
               "type": "panel",
               "size": [
                "100%",
                "50%"
               ],
-              "ignored": "$g_kh_off_4",
+              "ignored": "$g_kh_off_5",
               "controls": [
                {
                 "hs_cap_region": {
@@ -3616,13 +5567,13 @@
              }
             },
             {
-             "hs_kh5": {
+             "hs_kh6": {
               "type": "panel",
               "size": [
                "100%",
                "40%"
               ],
-              "ignored": "$g_kh_off_5",
+              "ignored": "$g_kh_off_6",
               "controls": [
                {
                 "hs_cap_region": {
@@ -3694,7 +5645,7 @@
     "hs_kw3": {
      "type": "panel",
      "size": [
-      "60%",
+      "75%",
       "100%"
      ],
      "ignored": "$g_kw_off_3",
@@ -3703,7 +5654,7 @@
        "hs_cap_slot": {
         "type": "panel",
         "size": [
-         "66.667%",
+         "33.333%",
          "100%"
         ],
         "offset": "$g_cap_x_off",
@@ -3722,9 +5673,69 @@
               "type": "panel",
               "size": [
                "100%",
-               "85%"
+               "90%"
               ],
               "ignored": "$g_kh_off_0",
+              "controls": [
+               {
+                "hs_cap_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "11.111%"
+                 ],
+                 "offset": "$g_cap_y_off",
+                 "controls": [
+                  {
+                   "hs_cap_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_cap_box_anchor",
+                    "anchor_to": "$g_cap_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "$g_cap_box_anchor",
+                       "anchor_to": "$g_cap_box_anchor",
+                       "factory": {
+                        "name": "subtitle_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "subtitle_item": "subtitle_item@hud.subtitle_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_right",
+                 "anchor_to": "top_right"
+                }
+               }
+              ],
+              "anchor_from": "top_right",
+              "anchor_to": "top_right"
+             }
+            },
+            {
+             "hs_kh1": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "85%"
+              ],
+              "ignored": "$g_kh_off_1",
               "controls": [
                {
                 "hs_cap_region": {
@@ -3778,13 +5789,13 @@
              }
             },
             {
-             "hs_kh1": {
+             "hs_kh2": {
               "type": "panel",
               "size": [
                "100%",
                "80%"
               ],
-              "ignored": "$g_kh_off_1",
+              "ignored": "$g_kh_off_2",
               "controls": [
                {
                 "hs_cap_region": {
@@ -3838,13 +5849,13 @@
              }
             },
             {
-             "hs_kh2": {
+             "hs_kh3": {
               "type": "panel",
               "size": [
                "100%",
                "70%"
               ],
-              "ignored": "$g_kh_off_2",
+              "ignored": "$g_kh_off_3",
               "controls": [
                {
                 "hs_cap_region": {
@@ -3898,13 +5909,13 @@
              }
             },
             {
-             "hs_kh3": {
+             "hs_kh4": {
               "type": "panel",
               "size": [
                "100%",
                "60%"
               ],
-              "ignored": "$g_kh_off_3",
+              "ignored": "$g_kh_off_4",
               "controls": [
                {
                 "hs_cap_region": {
@@ -3958,13 +5969,13 @@
              }
             },
             {
-             "hs_kh4": {
+             "hs_kh5": {
               "type": "panel",
               "size": [
                "100%",
                "50%"
               ],
-              "ignored": "$g_kh_off_4",
+              "ignored": "$g_kh_off_5",
               "controls": [
                {
                 "hs_cap_region": {
@@ -4018,13 +6029,13 @@
              }
             },
             {
-             "hs_kh5": {
+             "hs_kh6": {
               "type": "panel",
               "size": [
                "100%",
                "40%"
               ],
-              "ignored": "$g_kh_off_5",
+              "ignored": "$g_kh_off_6",
               "controls": [
                {
                 "hs_cap_region": {
@@ -4096,7 +6107,7 @@
     "hs_kw4": {
      "type": "panel",
      "size": [
-      "50%",
+      "70%",
       "100%"
      ],
      "ignored": "$g_kw_off_4",
@@ -4105,7 +6116,7 @@
        "hs_cap_slot": {
         "type": "panel",
         "size": [
-         "100%",
+         "42.857%",
          "100%"
         ],
         "offset": "$g_cap_x_off",
@@ -4124,9 +6135,69 @@
               "type": "panel",
               "size": [
                "100%",
-               "85%"
+               "90%"
               ],
               "ignored": "$g_kh_off_0",
+              "controls": [
+               {
+                "hs_cap_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "11.111%"
+                 ],
+                 "offset": "$g_cap_y_off",
+                 "controls": [
+                  {
+                   "hs_cap_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_cap_box_anchor",
+                    "anchor_to": "$g_cap_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "$g_cap_box_anchor",
+                       "anchor_to": "$g_cap_box_anchor",
+                       "factory": {
+                        "name": "subtitle_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "subtitle_item": "subtitle_item@hud.subtitle_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_right",
+                 "anchor_to": "top_right"
+                }
+               }
+              ],
+              "anchor_from": "top_right",
+              "anchor_to": "top_right"
+             }
+            },
+            {
+             "hs_kh1": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "85%"
+              ],
+              "ignored": "$g_kh_off_1",
               "controls": [
                {
                 "hs_cap_region": {
@@ -4180,13 +6251,13 @@
              }
             },
             {
-             "hs_kh1": {
+             "hs_kh2": {
               "type": "panel",
               "size": [
                "100%",
                "80%"
               ],
-              "ignored": "$g_kh_off_1",
+              "ignored": "$g_kh_off_2",
               "controls": [
                {
                 "hs_cap_region": {
@@ -4240,13 +6311,13 @@
              }
             },
             {
-             "hs_kh2": {
+             "hs_kh3": {
               "type": "panel",
               "size": [
                "100%",
                "70%"
               ],
-              "ignored": "$g_kh_off_2",
+              "ignored": "$g_kh_off_3",
               "controls": [
                {
                 "hs_cap_region": {
@@ -4300,13 +6371,13 @@
              }
             },
             {
-             "hs_kh3": {
+             "hs_kh4": {
               "type": "panel",
               "size": [
                "100%",
                "60%"
               ],
-              "ignored": "$g_kh_off_3",
+              "ignored": "$g_kh_off_4",
               "controls": [
                {
                 "hs_cap_region": {
@@ -4360,13 +6431,13 @@
              }
             },
             {
-             "hs_kh4": {
+             "hs_kh5": {
               "type": "panel",
               "size": [
                "100%",
                "50%"
               ],
-              "ignored": "$g_kh_off_4",
+              "ignored": "$g_kh_off_5",
               "controls": [
                {
                 "hs_cap_region": {
@@ -4420,13 +6491,937 @@
              }
             },
             {
-             "hs_kh5": {
+             "hs_kh6": {
               "type": "panel",
               "size": [
                "100%",
                "40%"
               ],
+              "ignored": "$g_kh_off_6",
+              "controls": [
+               {
+                "hs_cap_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "150%"
+                 ],
+                 "offset": "$g_cap_y_off",
+                 "controls": [
+                  {
+                   "hs_cap_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_cap_box_anchor",
+                    "anchor_to": "$g_cap_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "$g_cap_box_anchor",
+                       "anchor_to": "$g_cap_box_anchor",
+                       "factory": {
+                        "name": "subtitle_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "subtitle_item": "subtitle_item@hud.subtitle_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_right",
+                 "anchor_to": "top_right"
+                }
+               }
+              ],
+              "anchor_from": "top_right",
+              "anchor_to": "top_right"
+             }
+            }
+           ],
+           "anchor_from": "top_right",
+           "anchor_to": "top_right"
+          }
+         }
+        ],
+        "anchor_from": "top_right",
+        "anchor_to": "top_right"
+       }
+      }
+     ],
+     "anchor_from": "top_right",
+     "anchor_to": "top_right"
+    }
+   },
+   {
+    "hs_kw5": {
+     "type": "panel",
+     "size": [
+      "60%",
+      "100%"
+     ],
+     "ignored": "$g_kw_off_5",
+     "controls": [
+      {
+       "hs_cap_slot": {
+        "type": "panel",
+        "size": [
+         "66.667%",
+         "100%"
+        ],
+        "offset": "$g_cap_x_off",
+        "controls": [
+         {
+          "hs_cap_down": {
+           "type": "panel",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "offset": "$g_cap_y_px",
+           "controls": [
+            {
+             "hs_kh0": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "90%"
+              ],
+              "ignored": "$g_kh_off_0",
+              "controls": [
+               {
+                "hs_cap_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "11.111%"
+                 ],
+                 "offset": "$g_cap_y_off",
+                 "controls": [
+                  {
+                   "hs_cap_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_cap_box_anchor",
+                    "anchor_to": "$g_cap_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "$g_cap_box_anchor",
+                       "anchor_to": "$g_cap_box_anchor",
+                       "factory": {
+                        "name": "subtitle_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "subtitle_item": "subtitle_item@hud.subtitle_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_right",
+                 "anchor_to": "top_right"
+                }
+               }
+              ],
+              "anchor_from": "top_right",
+              "anchor_to": "top_right"
+             }
+            },
+            {
+             "hs_kh1": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "85%"
+              ],
+              "ignored": "$g_kh_off_1",
+              "controls": [
+               {
+                "hs_cap_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "17.647%"
+                 ],
+                 "offset": "$g_cap_y_off",
+                 "controls": [
+                  {
+                   "hs_cap_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_cap_box_anchor",
+                    "anchor_to": "$g_cap_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "$g_cap_box_anchor",
+                       "anchor_to": "$g_cap_box_anchor",
+                       "factory": {
+                        "name": "subtitle_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "subtitle_item": "subtitle_item@hud.subtitle_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_right",
+                 "anchor_to": "top_right"
+                }
+               }
+              ],
+              "anchor_from": "top_right",
+              "anchor_to": "top_right"
+             }
+            },
+            {
+             "hs_kh2": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "80%"
+              ],
+              "ignored": "$g_kh_off_2",
+              "controls": [
+               {
+                "hs_cap_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "25%"
+                 ],
+                 "offset": "$g_cap_y_off",
+                 "controls": [
+                  {
+                   "hs_cap_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_cap_box_anchor",
+                    "anchor_to": "$g_cap_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "$g_cap_box_anchor",
+                       "anchor_to": "$g_cap_box_anchor",
+                       "factory": {
+                        "name": "subtitle_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "subtitle_item": "subtitle_item@hud.subtitle_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_right",
+                 "anchor_to": "top_right"
+                }
+               }
+              ],
+              "anchor_from": "top_right",
+              "anchor_to": "top_right"
+             }
+            },
+            {
+             "hs_kh3": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "70%"
+              ],
+              "ignored": "$g_kh_off_3",
+              "controls": [
+               {
+                "hs_cap_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "42.857%"
+                 ],
+                 "offset": "$g_cap_y_off",
+                 "controls": [
+                  {
+                   "hs_cap_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_cap_box_anchor",
+                    "anchor_to": "$g_cap_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "$g_cap_box_anchor",
+                       "anchor_to": "$g_cap_box_anchor",
+                       "factory": {
+                        "name": "subtitle_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "subtitle_item": "subtitle_item@hud.subtitle_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_right",
+                 "anchor_to": "top_right"
+                }
+               }
+              ],
+              "anchor_from": "top_right",
+              "anchor_to": "top_right"
+             }
+            },
+            {
+             "hs_kh4": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "60%"
+              ],
+              "ignored": "$g_kh_off_4",
+              "controls": [
+               {
+                "hs_cap_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "66.667%"
+                 ],
+                 "offset": "$g_cap_y_off",
+                 "controls": [
+                  {
+                   "hs_cap_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_cap_box_anchor",
+                    "anchor_to": "$g_cap_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "$g_cap_box_anchor",
+                       "anchor_to": "$g_cap_box_anchor",
+                       "factory": {
+                        "name": "subtitle_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "subtitle_item": "subtitle_item@hud.subtitle_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_right",
+                 "anchor_to": "top_right"
+                }
+               }
+              ],
+              "anchor_from": "top_right",
+              "anchor_to": "top_right"
+             }
+            },
+            {
+             "hs_kh5": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "50%"
+              ],
               "ignored": "$g_kh_off_5",
+              "controls": [
+               {
+                "hs_cap_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "100%"
+                 ],
+                 "offset": "$g_cap_y_off",
+                 "controls": [
+                  {
+                   "hs_cap_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_cap_box_anchor",
+                    "anchor_to": "$g_cap_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "$g_cap_box_anchor",
+                       "anchor_to": "$g_cap_box_anchor",
+                       "factory": {
+                        "name": "subtitle_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "subtitle_item": "subtitle_item@hud.subtitle_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_right",
+                 "anchor_to": "top_right"
+                }
+               }
+              ],
+              "anchor_from": "top_right",
+              "anchor_to": "top_right"
+             }
+            },
+            {
+             "hs_kh6": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "40%"
+              ],
+              "ignored": "$g_kh_off_6",
+              "controls": [
+               {
+                "hs_cap_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "150%"
+                 ],
+                 "offset": "$g_cap_y_off",
+                 "controls": [
+                  {
+                   "hs_cap_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_cap_box_anchor",
+                    "anchor_to": "$g_cap_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "$g_cap_box_anchor",
+                       "anchor_to": "$g_cap_box_anchor",
+                       "factory": {
+                        "name": "subtitle_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "subtitle_item": "subtitle_item@hud.subtitle_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_right",
+                 "anchor_to": "top_right"
+                }
+               }
+              ],
+              "anchor_from": "top_right",
+              "anchor_to": "top_right"
+             }
+            }
+           ],
+           "anchor_from": "top_right",
+           "anchor_to": "top_right"
+          }
+         }
+        ],
+        "anchor_from": "top_right",
+        "anchor_to": "top_right"
+       }
+      }
+     ],
+     "anchor_from": "top_right",
+     "anchor_to": "top_right"
+    }
+   },
+   {
+    "hs_kw6": {
+     "type": "panel",
+     "size": [
+      "50%",
+      "100%"
+     ],
+     "ignored": "$g_kw_off_6",
+     "controls": [
+      {
+       "hs_cap_slot": {
+        "type": "panel",
+        "size": [
+         "100%",
+         "100%"
+        ],
+        "offset": "$g_cap_x_off",
+        "controls": [
+         {
+          "hs_cap_down": {
+           "type": "panel",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "offset": "$g_cap_y_px",
+           "controls": [
+            {
+             "hs_kh0": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "90%"
+              ],
+              "ignored": "$g_kh_off_0",
+              "controls": [
+               {
+                "hs_cap_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "11.111%"
+                 ],
+                 "offset": "$g_cap_y_off",
+                 "controls": [
+                  {
+                   "hs_cap_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_cap_box_anchor",
+                    "anchor_to": "$g_cap_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "$g_cap_box_anchor",
+                       "anchor_to": "$g_cap_box_anchor",
+                       "factory": {
+                        "name": "subtitle_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "subtitle_item": "subtitle_item@hud.subtitle_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_right",
+                 "anchor_to": "top_right"
+                }
+               }
+              ],
+              "anchor_from": "top_right",
+              "anchor_to": "top_right"
+             }
+            },
+            {
+             "hs_kh1": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "85%"
+              ],
+              "ignored": "$g_kh_off_1",
+              "controls": [
+               {
+                "hs_cap_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "17.647%"
+                 ],
+                 "offset": "$g_cap_y_off",
+                 "controls": [
+                  {
+                   "hs_cap_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_cap_box_anchor",
+                    "anchor_to": "$g_cap_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "$g_cap_box_anchor",
+                       "anchor_to": "$g_cap_box_anchor",
+                       "factory": {
+                        "name": "subtitle_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "subtitle_item": "subtitle_item@hud.subtitle_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_right",
+                 "anchor_to": "top_right"
+                }
+               }
+              ],
+              "anchor_from": "top_right",
+              "anchor_to": "top_right"
+             }
+            },
+            {
+             "hs_kh2": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "80%"
+              ],
+              "ignored": "$g_kh_off_2",
+              "controls": [
+               {
+                "hs_cap_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "25%"
+                 ],
+                 "offset": "$g_cap_y_off",
+                 "controls": [
+                  {
+                   "hs_cap_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_cap_box_anchor",
+                    "anchor_to": "$g_cap_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "$g_cap_box_anchor",
+                       "anchor_to": "$g_cap_box_anchor",
+                       "factory": {
+                        "name": "subtitle_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "subtitle_item": "subtitle_item@hud.subtitle_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_right",
+                 "anchor_to": "top_right"
+                }
+               }
+              ],
+              "anchor_from": "top_right",
+              "anchor_to": "top_right"
+             }
+            },
+            {
+             "hs_kh3": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "70%"
+              ],
+              "ignored": "$g_kh_off_3",
+              "controls": [
+               {
+                "hs_cap_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "42.857%"
+                 ],
+                 "offset": "$g_cap_y_off",
+                 "controls": [
+                  {
+                   "hs_cap_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_cap_box_anchor",
+                    "anchor_to": "$g_cap_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "$g_cap_box_anchor",
+                       "anchor_to": "$g_cap_box_anchor",
+                       "factory": {
+                        "name": "subtitle_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "subtitle_item": "subtitle_item@hud.subtitle_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_right",
+                 "anchor_to": "top_right"
+                }
+               }
+              ],
+              "anchor_from": "top_right",
+              "anchor_to": "top_right"
+             }
+            },
+            {
+             "hs_kh4": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "60%"
+              ],
+              "ignored": "$g_kh_off_4",
+              "controls": [
+               {
+                "hs_cap_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "66.667%"
+                 ],
+                 "offset": "$g_cap_y_off",
+                 "controls": [
+                  {
+                   "hs_cap_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_cap_box_anchor",
+                    "anchor_to": "$g_cap_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "$g_cap_box_anchor",
+                       "anchor_to": "$g_cap_box_anchor",
+                       "factory": {
+                        "name": "subtitle_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "subtitle_item": "subtitle_item@hud.subtitle_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_right",
+                 "anchor_to": "top_right"
+                }
+               }
+              ],
+              "anchor_from": "top_right",
+              "anchor_to": "top_right"
+             }
+            },
+            {
+             "hs_kh5": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "50%"
+              ],
+              "ignored": "$g_kh_off_5",
+              "controls": [
+               {
+                "hs_cap_region": {
+                 "type": "panel",
+                 "size": [
+                  "100%",
+                  "100%"
+                 ],
+                 "offset": "$g_cap_y_off",
+                 "controls": [
+                  {
+                   "hs_cap_box": {
+                    "type": "panel",
+                    "size": [
+                     "100%",
+                     "100%c"
+                    ],
+                    "max_size": [
+                     "100%",
+                     "100%"
+                    ],
+                    "clips_children": true,
+                    "anchor_from": "$g_cap_box_anchor",
+                    "anchor_to": "$g_cap_box_anchor",
+                    "controls": [
+                     {
+                      "stack_panel": {
+                       "type": "stack_panel",
+                       "anchor_from": "$g_cap_box_anchor",
+                       "anchor_to": "$g_cap_box_anchor",
+                       "factory": {
+                        "name": "subtitle_item_factory",
+                        "max_children_size": 50,
+                        "control_ids": {
+                         "subtitle_item": "subtitle_item@hud.subtitle_grid_item"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "anchor_from": "top_right",
+                 "anchor_to": "top_right"
+                }
+               }
+              ],
+              "anchor_from": "top_right",
+              "anchor_to": "top_right"
+             }
+            },
+            {
+             "hs_kh6": {
+              "type": "panel",
+              "size": [
+               "100%",
+               "40%"
+              ],
+              "ignored": "$g_kh_off_6",
               "controls": [
                {
                 "hs_cap_region": {

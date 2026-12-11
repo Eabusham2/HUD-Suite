@@ -1,7 +1,7 @@
-"""Build HUD Suite (resource pack + optional behavior pack).
+"""Build HUD Suite (resource packs only: it works on servers and Realms).
 
-    python build.py            -> packs/HUDSuite_RP, packs/HUDSuite_BP, packs/HUDSuite_<setting> (one pack per chat /
-                                  captions setting), dist/HUDSuite_vX_Y.mcpack/.mcaddon, dist/HUDSuite_vX_Y_layouts.mcaddon
+    python build.py            -> packs/HUDSuite_RP, packs/HUDSuite_<setting> (one pack per chat / caption setting),
+                                  dist/HUDSuite_vX_Y.mcaddon (all of them)
 
 Also writes dist/HUDSuite_vX_Y_legacy.mcaddon for Minecraft 1.21.100 - 1.21.120 (no pack settings there).
 
@@ -32,22 +32,22 @@ for path, commit in ((VANILLA, VANILLA_COMMIT), (VANILLA_LEGACY, VANILLA_LEGACY_
         os.makedirs(os.path.dirname(path), exist_ok=True)
         print("downloading", SAMPLES.format(commit))
         urllib.request.urlretrieve(SAMPLES.format(commit), path)
-RP, BP, RPL = f"{BUILD}/HUDSuite_RP", f"{BUILD}/HUDSuite_BP", f"{BUILD}/HUDSuite_RP_legacy"
+RP, RPL = f"{BUILD}/HUDSuite_RP", f"{BUILD}/HUDSuite_RP_legacy"
 shutil.rmtree(BUILD, ignore_errors=True)
-for d in (f"{RP}/ui", f"{RP}/textures/ui", f"{BP}/scripts"):
+for d in (f"{RP}/ui", f"{RP}/textures/ui"):
     os.makedirs(d)
 
 # Fixed UUIDs: future versions update this pack in place instead of piling up copies.
 NS = uuid.UUID("6f1c2a52-3b0e-4f4e-9d6a-1d2b3c4d5e6f")
 U = lambda n: str(uuid.UUID(bytes=uuid.uuid5(NS, n).bytes, version=4))  # deterministic, v4 format
-VER = [3, 7, 0]
+VER = [3, 8, 0]
 VSTR = ".".join(map(str, VER))          # manifest v3 uses SemVer strings
 VS = f"v{VER[0]}.{VER[1]}"
 TAG = f"v{VER[0]}_{VER[1]}"
 
 # ------------------------------------------------------------------ images
 Image.new("RGBA", (16, 16), (255, 255, 255, 255)).save(f"{RP}/textures/ui/hs_box.png")
-for p, tag in ((RP, "HUD"), (BP, "CPS")):
+for p, tag in ((RP, "HUD"),):
     if os.path.exists(os.path.join(HERE, "branding", "pack_icon.png")):  # 128x128 render of branding/icon.svg
         shutil.copyfile(os.path.join(HERE, "branding", "pack_icon.png"), f"{p}/pack_icon.png")
         continue
@@ -85,18 +85,23 @@ SLIDERS = {
   "cy": ("Chat up/down", Y_STEPS, 0, y_button, y_label,
          lambda v: dict(zip(("$g_chat_y_px", "$g_chat_y_off", "$g_chat_box_anchor"),
                             (lambda px, f, e: ([0, px], [0, pct(f)], f"{e}_left"))(*y_parts(v, T_CHAT))))),
-  "cw": ("Chat width", [25, 30, 40, 50, 60, 80], 40, lambda v: f"{v}%", lambda v: f"{v}% of the screen", None),
-  "ch": ("Chat height", [20, 30, 40, 50, 60, 80], 50, lambda v: f"{v}%", lambda v: f"{v}% of the screen", None),
+  "cw": ("Chat width", [10, 20, 30, 40, 50, 60, 80, 95], 40, lambda v: f"{v}%", lambda v: f"{v}% of the screen", None),
+  "ch": ("Chat height", [10, 20, 30, 40, 50, 60, 80, 95], 50, lambda v: f"{v}%", lambda v: f"{v}% of the screen", None),
   "kx": ("Caption left", X_STEPS, 0, lambda v: f"{v}", lambda v: f"{v}%",
          lambda v: {"$g_cap_x_off": [pct(-v), 0]}),
   "ky": ("Caption up/down", Y_STEPS, 0, y_button, y_label,
          lambda v: dict(zip(("$g_cap_y_px", "$g_cap_y_off", "$g_cap_box_anchor"),
                             (lambda px, f, e: ([0, px], [0, pct(f)], f"{e}_right"))(*y_parts(v, CAP_TOP))))),
-  "kw": ("Caption width", [20, 25, 30, 40, 50], 30, lambda v: f"{v}%", lambda v: f"{v}% of the screen", None),
-  "kh": ("Caption height", [15, 20, 30, 40, 50, 60], 30, lambda v: f"{v}%", lambda v: f"{v}% of the screen", None),
+  "kw": ("Caption width", [10, 15, 20, 25, 30, 40, 50], 30, lambda v: f"{v}%", lambda v: f"{v}% of the screen", None),
+  "kh": ("Caption height", [10, 15, 20, 30, 40, 50, 60], 30, lambda v: f"{v}%", lambda v: f"{v}% of the screen", None),
 }
 CHAT_W, CHAT_H, CAP_W, CAP_HS = SLIDERS["cw"][1], SLIDERS["ch"][1], SLIDERS["kw"][1], SLIDERS["kh"][1]
-def pack_title(key): return SLIDERS[key][0].upper()   # what the pack does comes first: "CHAT RIGHT - HUD Suite v3.7"
+def pack_title(key): return SLIDERS[key][0].upper()   # what the pack does comes first: "CHAT RIGHT - HUD Suite v3.8"
+# In the pack list the first word is colored like the editor's boxes: CHAT blue, CAPTION orange (gold).
+WORD_COLOR = {"CHAT": "\u00a79", "CAPTION": "\u00a76"}
+def pack_title_colored(key):
+    first, rest = pack_title(key).split(" ", 1)
+    return f"{WORD_COLOR[first]}{first}\u00a7r {rest}"
 
 def slider_vars(key, i):
     """Every variable one step of one slider sets: its layout values, the HUD Editor's starting button, its name."""
@@ -140,14 +145,6 @@ json.dump({"format_version": 3,
   "settings": readout_entity.SETTINGS + [GEAR_LABEL],
   "metadata": AUTHORS},
   open(f"{RP}/manifest.json", "w"), indent=2)
-json.dump({"format_version": 3,
-  "header": {"name": f"HUD Suite {VS} - CPS", "uuid": U("bp-header"), "version": VSTR, "min_engine_version": "1.26.0",
-    "description": "Optional: lets the HUD Suite CPS counter count every click (hits and block clicks), past the 5-6 a second the arm swing shows. Add to the world."},
-  "modules": [{"type": "script", "language": "javascript", "uuid": U("bp-script"), "version": VSTR, "entry": "scripts/main.js"}],
-  "dependencies": [{"module_name": "@minecraft/server", "version": "2.5.0"},
-                   {"uuid": U("rp-header"), "version": VSTR}],
-  "metadata": AUTHORS},
-  open(f"{BP}/manifest.json", "w"), indent=2)
 
 # ------------------------------------------------------------------ real HUD
 # FPS + CPS: a live view of your own player (see readout_entity.py for the layout). It only draws inside
@@ -235,12 +232,18 @@ hud = {
 # editor is a preview that resets when the menu closes; the gears keep a setting. Chat and captions start at the steps the
 # slider packs are on. The pause screen can't read the FPS / CPS gear values, so those rows start at the defaults.
 KEEP_SLIDER = "To keep it: main menu > Settings > Global Resources > the pack named like the row (CHAT RIGHT, CAPTION LEFT...) > gear."
+KEEP_CHAT = KEEP_SLIDER + " Chat text: the game's Chat Settings > Font Size, or $g_chat_text in the config file."
+CHAT_TEXT = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0]   # chat text size preview (1.0 = the game's normal size)
 CNT_WHERE = "To keep it: main menu > Settings > Global Resources > HUD Suite > gear."
 CNT_WHERE_LEGACY = "These game versions use the default FPS and CPS spot and size."
 PREVIEW_NOTE = "Try settings here: this preview resets when the menu closes."
 NOTE_W = 400   # the notes wrap at this width, so the panel stays inside the screen
 TEX = "textures/ui/hs_box"
 def vis_tog(n, on=True): return {"binding_type": "view", "source_control_name": n, "source_property_name": "(#toggle_state)" if on else "(not #toggle_state)", "target_property_name": "#visible"}
+# The "Default" view draws the same previews with every row fixed on its default step: STATIC maps a row to that step.
+STATIC = None
+def vt(key, i):
+    return vis_tog(f"{key}_{i}") if STATIC is None else (i == STATIC[key])
 # keep_ratio: images default to keeping the texture's 1:1 ratio, which would turn every box into a square
 def box(c, a=0.45): return {"type": "image", "texture": TEX, "color": c, "alpha": a, "keep_ratio": False}
 def lbl(n, t, c=(1, 1, 1), w=None, **kw):
@@ -254,7 +257,8 @@ def row(cs, h=14): return {"type": "stack_panel", "orientation": "horizontal", "
 def pnl(name, size, controls=(), binding=None, **kw):
     o = {"type": "panel", "size": size, **kw}
     if controls: o["controls"] = list(controls)
-    if binding: o["bindings"] = [binding]
+    if binding is False: o["visible"] = False
+    elif binding and binding is not True: o["bindings"] = [binding]
     return {name: o}
 def stack(name, orient, controls, size=("100%", "100%"), **kw):
     return {name: {"type": "stack_panel", "orientation": orient, "size": list(size), "controls": controls, **kw}}
@@ -273,10 +277,21 @@ def button_row(group, label, labels, w, default=None):
                 "$toggle_default_state": f"$hs_d_{group}_{i}" if default is None else (i == default),
                 "$toggle_view_binding_name": f"{group}_{i}"}} for i, t in enumerate(labels)]}}], 16)}
 
-def preview_box(name, size, color, text, anchor, binding=None):
-    o = {**box(color, 0.3), "size": size, "layer": 4, "controls": outline([min(1, c + 0.3) for c in color]) + [
-        lbl("t", text, layer=5, anchor_from=anchor, anchor_to=anchor, offset=[3 if "left" in anchor else -3, 2], shadow=True)]}
-    if binding: o["bindings"] = [binding]
+def preview_box(name, size, color, text, anchor, binding=None, text_sizes=None):
+    at = dict(layer=5, anchor_from=anchor, anchor_to=anchor, offset=[3 if "left" in anchor else -3, 2], shadow=True)
+    if text_sizes is None:
+        labels = [lbl("t", text, **at)]
+    else:   # one label per chat text size, only the chosen one shown
+        labels = []
+        for n, z in enumerate(text_sizes):
+            v = vt("ct", n)
+            o = {"type": "label", "text": text, "color": [1, 1, 1], "localize": False, "font_scale_factor": z, **at}
+            if v is False: o["visible"] = False
+            elif v is not True: o["bindings"] = [v]
+            labels.append({f"t{n}": o})
+    o = {**box(color, 0.3), "size": size, "layer": 4, "controls": outline([min(1, c + 0.3) for c in color]) + labels}
+    if binding is False: o["visible"] = False
+    elif binding and binding is not True: o["bindings"] = [binding]
     return {name: o}
 
 # Previews use the same layout as the HUD, with every step present and only the chosen one visible: a stack panel
@@ -286,30 +301,30 @@ def y_spacers(key, top, room_pct):
     out = []
     for b, v in enumerate(Y_STEPS):
         px, f, _ = y_parts(v, top)
-        out.append(pnl(f"sy{b}", ["100%", px], binding=vis_tog(f"{key}_{b}")))
+        out.append(pnl(f"sy{b}", ["100%", px], binding=vt(key, b)))
         if f:
-            out.append(pnl(f"sf{b}", ["100%", pct(f / 100 * room_pct)], binding=vis_tog(f"{key}_{b}")))
+            out.append(pnl(f"sf{b}", ["100%", pct(f / 100 * room_pct)], binding=vt(key, b)))
     return out
 def chat_preview():
     cols = []
     for i, w in enumerate(CHAT_W):
         heights = [pnl(f"ph{j}", ["100%", "100%"], [stack("vs", "vertical", y_spacers("cy", T_CHAT, 100 - h) + [
-                        preview_box("box", ["100%", pct(h)], [0.3, 0.6, 1], "<Steve> chat", "top_left")])], vis_tog(f"ch_{j}"))
+                        preview_box("box", ["100%", pct(h)], [0.3, 0.6, 1], "<Steve> chat", "top_left", text_sizes=CHAT_TEXT)])], vt("ch", j))
                    for j, h in enumerate(CHAT_H)]
         cols.append(pnl(f"pw{i}", [pct(100 - w), "100%"], [stack("hs", "horizontal",
-            [pnl(f"sx{a}", [pct(x), "100%"], binding=vis_tog(f"cx_{a}")) for a, x in enumerate(X_STEPS)] +
-            [pnl("col", [pct(w / (100 - w) * 100), "100%"], heights)])], vis_tog(f"cw_{i}"), anchor_from="top_left", anchor_to="top_left"))
+            [pnl(f"sx{a}", [pct(x), "100%"], binding=vt("cx", a)) for a, x in enumerate(X_STEPS)] +
+            [pnl("col", [pct(w / (100 - w) * 100), "100%"], heights)])], vt("cw", i), anchor_from="top_left", anchor_to="top_left"))
     return {"chat_prev": {"type": "panel", "size": ["100%", "100%"], "layer": 70, "controls": cols}}
 def cap_preview():
     cols = []
     for i, w in enumerate(CAP_W):
         heights = [pnl(f"ph{j}", ["100%", "100%"], [stack("vs", "vertical", y_spacers("ky", CAP_TOP, 100 - h) + [
-                        preview_box("box", ["100%", pct(h)], [1, 0.8, 0.3], "Captions", "top_right")])], vis_tog(f"kh_{j}"))
+                        preview_box("box", ["100%", pct(h)], [1, 0.8, 0.3], "Captions", "top_right")])], vt("kh", j))
                    for j, h in enumerate(CAP_HS)]
         col = pnl("col", [pct(w / (100 - w) * 100), "100%"], heights)
         cols.append(pnl(f"pk{i}", [pct(100 - w), "100%"], [stack("hs", "horizontal",
-            [pnl(f"sx{a}", [pct(100 - x), "100%"], binding=vis_tog(f"kx_{a}")) for a, x in enumerate(X_STEPS)] + [col])],
-            vis_tog(f"kw_{i}"), anchor_from="top_left", anchor_to="top_left"))
+            [pnl(f"sx{a}", [pct(100 - x), "100%"], binding=vt("kx", a)) for a, x in enumerate(X_STEPS)] + [col])],
+            vt("kw", i), anchor_from="top_left", anchor_to="top_left"))
     return {"cap_prev": {"type": "panel", "size": ["100%", "100%"], "layer": 70, "controls": cols}}
 
 # FPS / CPS: the same steps as the gear sliders (readout_entity.SETTINGS)
@@ -321,13 +336,14 @@ GLYPHS_W, GLYPHS_H = readout_entity.SLOTS * readout_entity.ADV - 1, readout_enti
 def counter_preview(line, p, text, color):
     # top-right corner of the line = 4 px from the screen's corner, + the move values; size grows it from that corner
     first = 4 + (10 if line == "cps" else 0)
-    sizes = [preview_box(f"z{k}", [round(GLYPHS_W * z / 100), round(GLYPHS_H * z / 100)], color, text, "top_right", vis_tog(f"{p}s_{k}"))
+    sizes = [preview_box(f"z{k}", [round(GLYPHS_W * z / 100), round(GLYPHS_H * z / 100)], color, text, "top_right", vt(f"{p}s", k))
              for k, z in enumerate(CNT_SIZES)]
-    xs = [pnl(f"x{j}", [x, 1], binding=vis_tog(f"{p}l_{j}")) for j, x in enumerate(CNT_XS)]
+    xs = [pnl(f"x{j}", [x, 1], binding=vt(f"{p}l", j)) for j, x in enumerate(CNT_XS)]
     hrow = {"hs": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", "100%cm"], "anchor_from": "top_right",
                    "anchor_to": "top_right", "controls": sizes + xs + [pnl("mr", [4, 1])]}}
-    ys = [pnl(f"y{j}", ["100%", y], binding=vis_tog(f"{p}d_{j}")) for j, y in enumerate(CNT_YS)]
-    return {f"{line}_prev": {"type": "panel", "size": ["100%", "100%"], "layer": 72, "bindings": [vis_tog(f"{p}v_1")], "controls": [
+    ys = [pnl(f"y{j}", ["100%", y], binding=vt(f"{p}d", j)) for j, y in enumerate(CNT_YS)]
+    show = {"bindings": [vis_tog(f"{p}v_1")]} if STATIC is None else {}
+    return {f"{line}_prev": {"type": "panel", "size": ["100%", "100%"], "layer": 72, **show, "controls": [
         stack("vs", "vertical", [pnl("m", ["100%", first])] + ys + [pnl("rowp", ["100%", 30], [hrow])])]}}
 
 def default_btn(name):
@@ -342,13 +358,15 @@ def slider_row(key, w):
     name, vals, _, button, _, _ = SLIDERS[key]
     return button_row(key, name, [button(v) for v in vals], w)
 
-TABS = [("Chat", [slider_row("cx", 40), slider_row("cy", 34), slider_row("cw", 40), slider_row("ch", 40)], KEEP_SLIDER),
+TABS = [("Chat", [slider_row("cx", 40), slider_row("cy", 34), slider_row("cw", 40), slider_row("ch", 40),
+                  button_row("ct", "Chat text", [f"{z:g}x" for z in CHAT_TEXT], 40, CHAT_TEXT.index(1.0))], KEEP_CHAT),
         ("Captions", [slider_row("kx", 40), slider_row("ky", 34), slider_row("kw", 40), slider_row("kh", 40)], KEEP_SLIDER),
         ("FPS", counter_rows("fps", "f", "FPS"), CNT_WHERE),
         ("CPS", counter_rows("cps", "p", "CPS"), CNT_WHERE)]
-tab_area = {"tab_area": {"type": "panel", "size": [420, 4 * 16 + 36], "controls": [
+MAX_ROWS = max(len(rows) for _, rows, _ in TABS)
+tab_area = {"tab_area": {"type": "panel", "size": [420, MAX_ROWS * 16 + 36], "controls": [
     {f"tab{t}": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%"], "bindings": [vis_tog(f"tab_{t}")],
-                 "controls": rows + [{"g": {"type": "panel", "size": [1, 4 + 16 * (4 - len(rows))]}},
+                 "controls": rows + [{"g": {"type": "panel", "size": [1, 4 + 16 * (MAX_ROWS - len(rows))]}},
                                      lbl("n1", PREVIEW_NOTE, (0.6, 0.75, 0.9), NOTE_W), lbl("n2", keep, (0.75, 1, 0.75), NOTE_W)]}}
     for t, (_, rows, keep) in enumerate(TABS)]}}
 
@@ -359,12 +377,31 @@ panel = {"ctrl": {**box([0.05, 0.05, 0.08], 0.92), "size": ["100%c + 8px", "100%
     {"gap0": {"type": "panel", "size": [1, 3]}},
     {"tabs": row([{f"tabb{t}@common_toggles.light_text_toggle": {"size": [70, 16], "$button_text": n, "$toggle_name": "hs_tab",
                    "$radio_toggle_group": True, "$toggle_group_forced_index": t, "$toggle_group_default_selected": 0,
-                   "$toggle_default_state": t == 0, "$toggle_view_binding_name": f"tab_{t}"}} for t, (n, _, _) in enumerate(TABS)], 16)},
+                   "$toggle_default_state": t == 0, "$toggle_view_binding_name": f"tab_{t}"}} for t, (n, _, _) in enumerate(TABS)]
+                 + [{"gapd": {"type": "panel", "size": [8, 16]}},
+                    {"dfltb@common_toggles.light_text_toggle": {"size": [60, 16], "$button_text": "Default", "$toggle_name": "hs_dflt",
+                     "$toggle_view_binding_name": "dflt"}}], 16)},
     {"gap1": {"type": "panel", "size": [1, 4]}},
     tab_area]}}]}}
-chat_prev, cap_prev = chat_preview(), cap_preview()
-fps_prev = counter_preview("fps", "f", "FPS", [0.4, 0.9, 1])
-cps_prev = counter_preview("cps", "p", "CPS", [0.6, 1, 0.6])
+def all_previews():
+    return [chat_preview(), cap_preview(), counter_preview("fps", "f", "FPS", [0.4, 0.9, 1]), counter_preview("cps", "p", "CPS", [0.6, 1, 0.6])]
+live_prev = {"live_prev": {"type": "panel", "size": ["100%", "100%"], "bindings": [vis_tog("dflt", False)], "controls": all_previews()}}
+STATIC = {**{k: default_index(k) for k in SLIDERS}, "ct": CHAT_TEXT.index(1.0),
+          **{f"{p}{r}": default_btn(f"hs:{line}_{n}") for line, p in (("fps", "f"), ("cps", "p")) for r, n in (("s", "size"), ("l", "x"), ("d", "y"))}}
+def prune_hidden(controls):
+    """Drop controls that are always hidden (visible: false, no bindings). Stack panels and panels lay out the same
+    without them, and the Default view stays small however many steps the rows have."""
+    out = []
+    for c in controls:
+        (name, o), = c.items()
+        if o.get("visible") is False and "bindings" not in o:
+            continue
+        if "controls" in o:
+            o = {**o, "controls": prune_hidden(o["controls"])}
+        out.append({name: o})
+    return out
+dflt_prev = {"dflt_prev": {"type": "panel", "size": ["100%", "100%"], "bindings": [vis_tog("dflt")], "controls": prune_hidden(all_previews())}}
+STATIC = None
 
 HIDE_WHEN_EDITING = {"visible": False} if os.environ.get("HS_SHOT") else {"bindings": [vis_tog("ed_open", False)]}
 pause = {"namespace": "pause",
@@ -380,7 +417,7 @@ pause = {"namespace": "pause",
        **({"$toggle_default_state": True} if os.environ.get("HS_CAL") else {})}},   # calibration builds open it by default
     {"hs_editor@pause.hs_editor": {}}]},
   "hs_editor": {"type": "panel", "size": ["100%", "100%"], "bindings": [] if (os.environ.get("HS_CAL") or os.environ.get("HS_SHOT")) else [vis_tog("ed_open")], "controls": [
-    {"dim": {**box([0, 0, 0], 0.35), "size": ["100%", "100%"]}}, panel, chat_prev, cap_prev, fps_prev, cps_prev]}}
+    {"dim": {**box([0, 0, 0], 0.35), "size": ["100%", "100%"]}}, panel, live_prev, dflt_prev]}}
 
 if os.environ.get("HS_DBG"):   # test builds: the main menu lists the step each setting pack is on
     json.dump({"namespace": "start", "start_screen_content": {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [
@@ -394,70 +431,6 @@ for n, o in (("hud_screen", hud), ("pause_screen", pause)):
 ENT_STATS = readout_entity.build(RP, VANILLA)
 print("readout entity:", ENT_STATS)
 
-# ------------------------------------------------------------------ CPS script
-# The arm swing only restarts partway through, so a resource pack alone sees at most about 5-6 clicks a second.
-# The server sees every attack: each hit on a mob or player and each click on a block is its own event. The script
-# counts clicks from those (and from swings, for clicks in the air), and hands the number to the counter by playing
-# a tiny animation (animation.hs.ext_cps_<n>) that sets a Molang variable on your own player.
-CPS_MAX = readout_entity.EXT_MAX
-CPS_DEBUG = bool(os.environ.get("HS_CPSDBG"))
-open(f"{BP}/scripts/main.js", "w").write(f"""// HUD Suite {VS} - CPS counter.
-// Counts your clicks over the last second and shows them on the HUD Suite CPS counter.
-// A click = a hit on a mob or player, a click on a block, or an arm swing in the air.
-// Events in the same game tick are counted once (a hit also swings the arm).
-import {{ world, system, EntitySwingSource }} from "@minecraft/server";
-
-const WINDOW_TICKS = 20;   // 1 second
-const MAX = {CPS_MAX};
-const DEBUG = {"true" if CPS_DEBUG else "false"};
-const COUNTED = new Set([EntitySwingSource.Attack, EntitySwingSource.None]);
-const ANIM = "animation.hs.ext_cps_";
-const CONTROLLER = "controller.animation.hs_ext_cps";
-
-const state = new Map();   // player id -> {{ sw, hit, ring: [[tick, clicks]], shown, swT, hitT }}
-const st = (p) => {{
-  let s = state.get(p.id);
-  if (!s) state.set(p.id, (s = {{ sw: 0, hit: 0, ring: [], shown: -1, swT: 0, hitT: 0 }}));
-  return s;
-}};
-const isPlayer = (e) => e && e.typeId === "minecraft:player";
-
-world.afterEvents.playerSwingStart.subscribe(({{ player, swingSource }}) => {{
-  if (COUNTED.has(swingSource)) {{ st(player).sw++; st(player).swT++; }}
-}});
-world.afterEvents.entityHitEntity.subscribe(({{ damagingEntity }}) => {{
-  if (isPlayer(damagingEntity)) {{ st(damagingEntity).hit++; st(damagingEntity).hitT++; }}
-}});
-world.afterEvents.entityHitBlock.subscribe(({{ damagingEntity }}) => {{
-  if (isPlayer(damagingEntity)) {{ st(damagingEntity).hit++; st(damagingEntity).hitT++; }}
-}});
-
-system.runInterval(() => {{
-  const t = system.currentTick;
-  for (const player of world.getAllPlayers()) {{
-    const s = st(player);
-    const c = Math.max(s.sw, s.hit);
-    s.sw = 0; s.hit = 0;
-    if (c) s.ring.push([t, c]);
-    while (s.ring.length && t - s.ring[0][0] >= WINDOW_TICKS) s.ring.shift();
-    const cps = Math.min(MAX, s.ring.reduce((n, x) => n + x[1], 0));
-    if (DEBUG && t % 20 === 0) {{
-      try {{ player.onScreenDisplay.setActionBar(`swings ${{s.swT}} hits ${{s.hitT}} cps ${{cps}} sent ${{s.shown}} ${{s.err || ""}}`); }} catch {{}}
-      s.swT = 0; s.hitT = 0;
-    }}
-    if (cps === s.shown) continue;   // only send changes
-    try {{
-      // its own controller, so it never cuts off another pack's animation; the stop expression sets the count too
-      player.playAnimation(ANIM + cps, {{ controller: CONTROLLER, stopExpression: `variable.hs_ext = ${{cps}}.0; return 0.0;`, players: [player] }});
-      s.shown = cps; s.err = "";
-    }} catch (e) {{ s.err = String(e).slice(0, 60); /* player not ready yet: try again next tick */ }}
-  }}
-}}, 1);
-
-world.afterEvents.playerSpawn.subscribe(({{ player }}) => {{ st(player).shown = -1; }});   // resend after join/respawn
-world.afterEvents.playerLeave.subscribe(({{ playerId }}) => state.delete(playerId));
-""")
-
 # ------------------------------------------------------------------ README
 SLIDER_LIST = "\n".join(f"   - {pack_title(k)}: " + ", ".join(SLIDERS[k][3](v) for v in SLIDERS[k][1])
                         + f" (game's: {SLIDERS[k][3](SLIDERS[k][2])})" for k in SLIDERS)
@@ -465,17 +438,14 @@ PACK_NAMES = ", ".join(pack_title(k) for k in SLIDERS)
 README_TXT = f"""HUD SUITE {VS}
 ==============
 FILES
- - HUDSuite_{TAG}.mcaddon          = everything: HUD Suite, the {len(SLIDERS)} chat and caption setting packs
-                                     and the optional CPS behavior pack (Minecraft 1.21.130 and newer).
- - HUDSuite_{TAG}.mcpack           = HUD Suite alone.
- - HUDSuite_{TAG}_layouts.mcaddon  = the {len(SLIDERS)} chat and caption setting packs alone.
- - HUDSuite_{TAG}_legacy.mcaddon   = for Minecraft 1.21.100 - 1.21.120, with the {len(SLIDERS)} setting packs.
+ - HUDSuite_{TAG}.mcaddon         = HUD Suite and the {len(SLIDERS)} chat and caption setting packs (Minecraft 1.21.130 and newer).
+ - HUDSuite_{TAG}_legacy.mcaddon  = the same for Minecraft 1.21.100 - 1.21.120.
+ Resource packs only: they work in your worlds, on servers and on Realms.
 INSTALL
  1. Open the file to import it. Older v3.x is replaced automatically.
  2. Settings > Global Resources: activate HUD Suite and the setting packs you want
     ({PACK_NAMES}).
     Keep them ABOVE UI Utils / Deese.
- 3. Optional, for CPS past 5-6 a second: World > Edit > Behavior Packs > add "HUD Suite {VS} - CPS".
  The gear icons only show in Global Resources from the main menu, not inside a world.
 
 SETTINGS (gear icons, saved by the game)
@@ -483,11 +453,9 @@ SETTINGS (gear icons, saved by the game)
  - Top right of the screen, FPS above CPS. Part of the HUD: same spot in every camera view.
  - Show, size (50 - 300 %) and move left / down, for each counter.
  - FPS = 1 / frame time, smoothed, updated 4x per second.
- - CPS = your clicks in the last second (hits and air clicks).
-   Resource pack alone: counted from your arm swing, exact up to about 5 a second (the game restarts the
-   swing only partway through faster than that). With the optional CPS behavior pack in the world, every
-   hit on a mob or player and every click on a block counts, so it goes past that.
-   Clicks in the air still count by the arm swing.
+ - CPS = your arm swings in the last second (hits and air clicks alike), one per click up to about
+   5 a second. Faster than that the game restarts the swing only partway through, so the count stays
+   around 5.
  Each chat and caption setting is its own small pack with one slider, named for what it does
  (a pack has only one slider the HUD can read). The last step of every slider is "Game default".
 {SLIDER_LIST}
@@ -495,7 +463,8 @@ SETTINGS (gear icons, saved by the game)
  Up / down = % of the way from the game's height to the top (-) or bottom (+) wall. 0 = the game's height.
 
 HUD EDITOR: Pause (ESC) > "HUD Editor" (top left). Click it again to close.
- Tabs: Chat, Captions, FPS, CPS. Every setting is there, with the same steps as its slider.
+ Tabs: Chat, Captions, FPS, CPS. Every setting is there, with the same steps as its slider,
+ plus a chat text size preview. "Default" shows the game's own layout.
  The boxes show where each thing goes. It is a preview: it resets when the menu closes.
  To keep a change, set the same step on that setting's gear. Chat and caption rows start at the
  steps the packs are on; FPS and CPS rows start at the defaults.
@@ -541,8 +510,15 @@ assert not set(CONFIG) & set(SLIDER_DEFAULTS), "HUD Suite's own config must not 
 # chat_label must not hard-replace the engine's font scale
 assert '"font_scale_factor": "$g_chat_text"' not in ht
 # editor: the preview boxes draw above the control panel, so a box behind the panel still shows
-assert [list(c)[0] for c in pause["hs_editor"]["controls"]] == ["dim", "ctrl", "chat_prev", "cap_prev", "fps_prev", "cps_prev"]
-assert pause["hs_editor"]["controls"][2]["chat_prev"]["layer"] > pause["hs_editor"]["controls"][1]["ctrl"]["layer"]
+assert [list(c)[0] for c in pause["hs_editor"]["controls"]] == ["dim", "ctrl", "live_prev", "dflt_prev"]
+for c in pause["hs_editor"]["controls"][2:]:
+    prevs = list(c.values())[0]["controls"]
+    assert [list(x)[0] for x in prevs] == ["chat_prev", "cap_prev", "fps_prev", "cps_prev"]
+    assert prevs[0]["chat_prev"]["layer"] > pause["hs_editor"]["controls"][1]["ctrl"]["layer"]
+# the Default view has no toggle bindings except its own switch: every row sits on its default step
+dt = json.dumps(pause["hs_editor"]["controls"][3])
+assert dt.count('"source_control_name"') == 1 and '"source_control_name": "dflt"' in dt, "Default view must be static"
+assert '"font_scale_factor": 1.0' in dt
 # every layout has its gear slider step label, and every button default exists in the config
 for g, (_, vals, *_r) in SLIDERS.items():
     for j in range(len(vals)):
@@ -582,7 +558,7 @@ for k, base in PACK_DIRS.items():
     write_slider_pack(base, k)
     subs = [{"folder_name": f, "name": n, "memory_tier": 0} for f, n, _ in SLIDER_PACKS[k]]
     json.dump({"format_version": 2,
-      "header": {"name": f"{pack_title(k)} - HUD Suite {VS}", "uuid": U(f"rp-{k}-header"), "version": list(VER), "min_engine_version": [1, 21, 100],
+      "header": {"name": f"{pack_title_colored(k)} - HUD Suite {VS}", "uuid": U(f"rp-{k}-header"), "version": list(VER), "min_engine_version": [1, 21, 100],
         "description": f"{name} for HUD Suite. Gear icon = pick the step. Put it above HUD Suite."},
       "modules": [{"type": "resources", "uuid": U(f"rp-{k}-module"), "version": list(VER)}],
       "subpacks": subs,
@@ -611,14 +587,8 @@ def add_tree(z, base, prefix):
             z.write(full, os.path.join(prefix, os.path.relpath(full, base)) if prefix else os.path.relpath(full, base))
 addon = f"{OUTDIR}/HUDSuite_{TAG}.mcaddon"
 with zipfile.ZipFile(addon, "w", zipfile.ZIP_DEFLATED) as z:
-    add_tree(z, RP, "HUDSuite_RP"); add_tree(z, BP, "HUDSuite_BP")
+    add_tree(z, RP, "HUDSuite_RP")
     for d in PACK_DIRS.values(): add_tree(z, d, os.path.basename(d))
-layouts_pack = f"{OUTDIR}/HUDSuite_{TAG}_layouts.mcaddon"
-with zipfile.ZipFile(layouts_pack, "w", zipfile.ZIP_DEFLATED) as z:
-    for d in PACK_DIRS.values(): add_tree(z, d, os.path.basename(d))
-mcpack = f"{OUTDIR}/HUDSuite_{TAG}.mcpack"          # resource pack only: manifest at the zip root
-with zipfile.ZipFile(mcpack, "w", zipfile.ZIP_DEFLATED) as z:
-    add_tree(z, RP, "")
 
 # ------------------------------------------------------------------ legacy pack: Minecraft 1.21.100 - 1.21.120
 # Same UI and counters; those versions have no pack settings (manifest v3), so the counters use the defaults.
@@ -648,5 +618,5 @@ legacy = f"{OUTDIR}/HUDSuite_{TAG}_legacy.mcaddon"
 with zipfile.ZipFile(legacy, "w", zipfile.ZIP_DEFLATED) as z:
     add_tree(z, RPL, "HUDSuite_RP_legacy")
     for d in PACK_DIRS.values(): add_tree(z, d, os.path.basename(d))
-for f in (addon, mcpack, layouts_pack, legacy):
+for f in (addon, legacy):
     print("wrote", f, os.path.getsize(f))

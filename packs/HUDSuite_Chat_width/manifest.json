@@ -1,11 +1,11 @@
 {
   "format_version": 2,
   "header": {
-    "name": "CHAT WIDTH - HUD Suite v3.7",
+    "name": "\u00a79CHAT\u00a7r WIDTH - HUD Suite v3.8",
     "uuid": "252c1800-1cc8-42ce-b41c-954bfe0db0ea",
     "version": [
       3,
-      7,
+      8,
       0
     ],
     "min_engine_version": [
@@ -21,7 +21,7 @@
       "uuid": "0831f4f4-0711-407f-b204-650f5a1d7828",
       "version": [
         3,
-        7,
+        8,
         0
       ]
     }
@@ -29,32 +29,42 @@
   "subpacks": [
     {
       "folder_name": "s0",
-      "name": "Chat width: 25% of the screen",
+      "name": "Chat width: 10% of the screen",
       "memory_tier": 0
     },
     {
       "folder_name": "s1",
-      "name": "Chat width: 30% of the screen",
+      "name": "Chat width: 20% of the screen",
       "memory_tier": 0
     },
     {
       "folder_name": "s2",
-      "name": "Chat width: 40% of the screen",
+      "name": "Chat width: 30% of the screen",
       "memory_tier": 0
     },
     {
       "folder_name": "s3",
-      "name": "Chat width: 50% of the screen",
+      "name": "Chat width: 40% of the screen",
       "memory_tier": 0
     },
     {
       "folder_name": "s4",
-      "name": "Chat width: 60% of the screen",
+      "name": "Chat width: 50% of the screen",
       "memory_tier": 0
     },
     {
       "folder_name": "s5",
+      "name": "Chat width: 60% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s6",
       "name": "Chat width: 80% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s7",
+      "name": "Chat width: 95% of the screen",
       "memory_tier": 0
     },
     {

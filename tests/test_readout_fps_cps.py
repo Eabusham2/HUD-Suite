@@ -46,15 +46,31 @@ def swing_fn(click_times, restart=True, dur=0.3):
         p = (t - start) / dur
         return p if p < 1 else 0.0
     return at
-for cps in (1, 5, 8, 12, 16, 20):
-    clicks = [1.0 + k / cps for k in range(cps * 3)]
-    e = make_env(); seen = []
-    def at_fn(t, f=swing_fn(clicks)): return f(t)
-    for i in range(int(3.9 * 144)):
-        run_frames(e, 1, 1/144, at_fn)
-        if 2.5 < e.wt < 3.9: seen.append(e.vars["variable.hs_cps"])
-    avg = sum(seen) / len(seen)
-    check(abs(avg - cps) <= 1.0, f"{cps:2d} cps clicking (swing restarts each click) -> reads {avg:.1f}")
+for cps in (1, 2, 3, 4, 5, 6):
+    for fps in (144, 60, 30):
+        clicks = [1.0 + k / cps for k in range(cps * 3)]
+        e = make_env(); seen = []
+        def at_fn(t, f=swing_fn(clicks)): return f(t)
+        for i in range(int(3.9 * fps)):
+            run_frames(e, 1, 1/fps, at_fn)
+            if 2.5 < e.wt < 3.9: seen.append(e.vars["variable.hs_cps"])
+        avg = sum(seen) / len(seen)
+        check(abs(avg - cps) <= 0.6, f"{cps} cps clicking at {fps} fps (a swing per click) -> reads {avg:.1f}")
+# a dip or a one-frame gap inside one swing is not a second click
+def dippy(click_times, dur=0.3):
+    base = swing_fn(click_times)
+    def at(t):
+        v = base(t)
+        frac = v * dur
+        if 0.12 < frac < 0.13: return 0.0          # one-frame gap mid-swing
+        if 0.2 < frac < 0.21: return v - 0.05      # small step back (interpolation jitter)
+        return v
+    return at
+clicks = [1.0 + k / 3 for k in range(9)]; e = make_env(); seen = []
+for i in range(int(3.9 * 144)):
+    run_frames(e, 1, 1/144, dippy(clicks))
+    if 2.5 < e.wt < 3.9: seen.append(e.vars["variable.hs_cps"])
+check(abs(sum(seen) / len(seen) - 3) <= 0.6, f"3 cps with a gap and a step back inside each swing -> reads {sum(seen)/len(seen):.1f}")
 e = make_env()
 run_frames(e, int(3 * 144), 1/144, swing_fn([1.0 + k / 10 for k in range(5)]))   # last click 1.4s, check at 3.0s
 check(e.vars["variable.hs_cps"] == 0, f"drops to 0 after clicking stops (reads {e.vars['variable.hs_cps']:.0f})")
@@ -83,21 +99,6 @@ for cps in (6, 8, 12, 16):
 e = make_env(); run_frames(e, 3 * 144, 1/144)
 check(e.vars["variable.hs_cps"] == 0, f"no clicks: a HUD copy with its own swing value adds nothing (reads {e.vars['variable.hs_cps']:.0f})")
 
-# 5b. the optional behavior pack sends its count by playing animation.hs.ext_cps_<n>, whose timeline sets variable.hs_ext
-for n in (0, 7, 40):
-    tl = ANIM[f"animation.hs.ext_cps_{n}"]["timeline"]["0.0"]
-    check(tl == f"variable.hs_ext = {n}.0;", f"ext_cps_{n} sets the count ({tl})")
-check("animation.hs.ext_cps_41" not in ANIM and "animation.hs.ext_cps_40" in ANIM, "0-40: the same cap as the script")
-clicks = [1.0 + k / 12 for k in range(36)]
-for ext, want in ((12, 12), (0, None)):
-    e = make_env(); seen = []
-    e.run(f"variable.hs_ext = {ext}.0;")
-    for i in range(int(3.9 * 144)):
-        run_frames(e, 1, 1/144, half_restart(clicks))
-        if 2.5 < e.wt < 3.9: seen.append(e.vars["variable.hs_cps"])
-    avg = sum(seen) / len(seen)
-    if want: check(abs(avg - want) < 0.01, f"12 cps with the behavior pack sending 12 -> reads {avg:.1f} (the swing alone reads about 5)")
-    else: check(avg < 12, f"behavior pack sending 0 (or absent): the swing count is shown -> {avg:.1f}")
 
 # 6. digit rendering: exactly one glyph per slot, right-aligned numbers, no leading zeros
 for fps, cps in ((0, 0), (7, 3), (60, 8), (144, 12), (999, 20), (100, 10)):

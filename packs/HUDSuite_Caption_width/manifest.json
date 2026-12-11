@@ -1,11 +1,11 @@
 {
   "format_version": 2,
   "header": {
-    "name": "CAPTION WIDTH - HUD Suite v3.7",
+    "name": "\u00a76CAPTION\u00a7r WIDTH - HUD Suite v3.8",
     "uuid": "7973cccd-ee29-4b01-9b67-3fc85d2cd0c9",
     "version": [
       3,
-      7,
+      8,
       0
     ],
     "min_engine_version": [
@@ -21,7 +21,7 @@
       "uuid": "91bf7daf-8b4e-4f33-9afd-3a03fc7dfe59",
       "version": [
         3,
-        7,
+        8,
         0
       ]
     }
@@ -29,26 +29,36 @@
   "subpacks": [
     {
       "folder_name": "s0",
-      "name": "Caption width: 20% of the screen",
+      "name": "Caption width: 10% of the screen",
       "memory_tier": 0
     },
     {
       "folder_name": "s1",
-      "name": "Caption width: 25% of the screen",
+      "name": "Caption width: 15% of the screen",
       "memory_tier": 0
     },
     {
       "folder_name": "s2",
-      "name": "Caption width: 30% of the screen",
+      "name": "Caption width: 20% of the screen",
       "memory_tier": 0
     },
     {
       "folder_name": "s3",
-      "name": "Caption width: 40% of the screen",
+      "name": "Caption width: 25% of the screen",
       "memory_tier": 0
     },
     {
       "folder_name": "s4",
+      "name": "Caption width: 30% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s5",
+      "name": "Caption width: 40% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s6",
       "name": "Caption width: 50% of the screen",
       "memory_tier": 0
     },
