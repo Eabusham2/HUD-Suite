@@ -152,6 +152,7 @@ def line_geometry(line, label, var, maxlen):
 
 # ---------------------------------------------------------------- Molang
 N_CLICKS = 20     # ring of click timestamps -> counts up to 20 CPS
+EXT_MAX = 40      # the optional behavior pack sends its count as animation.hs.ext_cps_<0..EXT_MAX>
 HOLD = "hs_hold"  # parent of both counters: undoes the few whole-model turns the HUD renderer applies
 
 
@@ -161,7 +162,7 @@ def molang():
         # for some UI copies of the player, which floods the content log. Default it once.
         "variable.melee_spear_equipped = variable.melee_spear_equipped ?? 0.0;",
         "variable.hs_fps = 0.0;", "variable.hs_fps_s = 60.0;", "variable.hs_fps_t = 0.0;",
-        "variable.hs_prev_at = 0.0;", "variable.hs_cps = 0.0;"]
+        "variable.hs_prev_at = 0.0;", "variable.hs_cps = 0.0;", "variable.hs_cps_sw = 0.0;", "variable.hs_ext = 0.0;"]
     init += [f"variable.hs_c{i} = -10.0;" for i in range(N_CLICKS)]
     pre = [
         # The game keeps one set of these variables for your player, but draws your player in several places
@@ -184,7 +185,9 @@ def molang():
     pre += [f"variable.hs_c{i} = variable.hs_click ? variable.hs_c{i-1} : variable.hs_c{i};" for i in range(N_CLICKS - 1, 0, -1)]
     pre += ["variable.hs_c0 = variable.hs_click ? query.life_time : variable.hs_c0;",
             # counted on the same (world) clock the clicks were stamped with; the UI draws just show the result
-            "variable.hs_cps = variable.hs_w ? " + " + ".join(f"(query.life_time - variable.hs_c{i} < 1.0)" for i in range(N_CLICKS)) + " : variable.hs_cps;"]
+            "variable.hs_cps_sw = variable.hs_w ? " + " + ".join(f"(query.life_time - variable.hs_c{i} < 1.0)" for i in range(N_CLICKS)) + " : variable.hs_cps_sw;",
+            # with the optional behavior pack, its count (every hit and block click) is used when it is higher
+            "variable.hs_cps = math.max(variable.hs_cps_sw, variable.hs_ext);"]
     return init, pre
 
 
@@ -236,6 +239,9 @@ def build(rp, vanilla_entity):
         "position": [0.0, "query.is_swimming ? -11.0 : 0.0", 0.0],
         "rotation": ["query.is_gliding ? -query.body_x_rotation - 90.0 : 0.0",
                      "(query.is_gliding ? -query.body_y_rotation : 0.0) + (query.is_riding ? query.target_y_rotation : 0.0)", 0.0]}}}
+    # set by the optional behavior pack (Entity.playAnimation): each one sets the count it was sent
+    for n in range(EXT_MAX + 1):
+        anims[f"animation.hs.ext_cps_{n}"] = {"animation_length": 0.05, "timeline": {"0.0": f"variable.hs_ext = {n}.0;"}}
     json.dump({"format_version": "1.8.0", "render_controllers": rcs},
               open(f"{rp}/render_controllers/hs_readout.render_controllers.json", "w"), indent=1)
     json.dump({"format_version": "1.8.0", "animations": anims}, open(f"{rp}/animations/hs_readout.animation.json", "w"), indent=1)

@@ -1,10 +1,4 @@
 {
  "$g_chat_text_custom": false,
- "$g_chat_text": 1.0,
- "$g_cnt_anchor": "top_right",
- "$g_cnt_offset": [
-  -6,
-  44
- ],
- "$g_cnt_scale": 0.9
+ "$g_chat_text": 1.0
 }

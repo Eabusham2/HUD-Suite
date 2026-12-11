@@ -1,9 +1,9 @@
 {
   "format_version": 3,
   "header": {
-    "name": "HUD Suite v3.6",
+    "name": "HUD Suite v3.7",
     "uuid": "e808e0f9-990f-463b-8f4a-d7c08725b4ff",
-    "version": "3.6.0",
+    "version": "3.7.0",
     "min_engine_version": "1.21.130",
     "description": "FPS + CPS counters on the HUD, chat and captions position and size, Pause > HUD Editor. Gear icon = FPS and CPS settings."
   },
@@ -11,7 +11,7 @@
     {
       "type": "resources",
       "uuid": "d3b1d2ca-f82d-4785-a0b9-c055e212012d",
-      "version": "3.6.0"
+      "version": "3.7.0"
     }
   ],
   "settings": [
@@ -87,7 +87,7 @@
     },
     {
       "type": "label",
-      "text": "Chat and captions: each setting is a small pack with its own gear (HUD Suite Chat right, Chat up/down, Chat width, Chat height, Captions left, Captions up/down, Captions width). Pause > HUD Editor previews them all."
+      "text": "Chat and captions: each setting is a small pack with its own gear (CHAT RIGHT, CHAT UP/DOWN, CHAT WIDTH, CHAT HEIGHT, CAPTION LEFT, CAPTION UP/DOWN, CAPTION WIDTH, CAPTION HEIGHT). Pause > HUD Editor tries them all."
     }
   ],
   "metadata": {

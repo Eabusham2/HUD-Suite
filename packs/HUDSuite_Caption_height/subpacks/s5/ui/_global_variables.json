@@ -1,0 +1,16 @@
+{
+ "$g_kh_off_0": true,
+ "$g_kh_off_1": true,
+ "$g_kh_off_2": true,
+ "$g_kh_off_3": true,
+ "$g_kh_off_4": true,
+ "$g_kh_off_5": false,
+ "$hs_d_kh": 5,
+ "$hs_d_kh_0": false,
+ "$hs_d_kh_1": false,
+ "$hs_d_kh_2": false,
+ "$hs_d_kh_3": false,
+ "$hs_d_kh_4": false,
+ "$hs_d_kh_5": true,
+ "$hs_n_kh": "Caption height: 60% of the screen"
+}

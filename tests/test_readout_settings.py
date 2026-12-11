@@ -11,10 +11,11 @@ for rc in RCS.values():
         if isinstance(c, str): parse_only(c); n += 1
 for _, c in CONDS: parse_only(c)
 for a in ANIM.values():
-    for bone in a["bones"].values():
+    for bone in a.get("bones", {}).values():
         for v in bone.values():
             for x in (v if isinstance(v, list) else [v]):
                 if isinstance(x, str): parse_only(x)
+    for x in a.get("timeline", {}).values(): parse_only(x.split("=", 1)[1].strip().rstrip(";"))
 check(True, f"{len(MINE_INIT) + len(MINE_PRE)} script lines, {n} visibility rules, {len(CONDS)} render conditions, animations all parse")
 
 # 2. settings: read only where the game allows it, and every manifest setting is used

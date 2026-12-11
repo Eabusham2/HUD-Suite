@@ -83,6 +83,22 @@ for cps in (6, 8, 12, 16):
 e = make_env(); run_frames(e, 3 * 144, 1/144)
 check(e.vars["variable.hs_cps"] == 0, f"no clicks: a HUD copy with its own swing value adds nothing (reads {e.vars['variable.hs_cps']:.0f})")
 
+# 5b. the optional behavior pack sends its count by playing animation.hs.ext_cps_<n>, whose timeline sets variable.hs_ext
+for n in (0, 7, 40):
+    tl = ANIM[f"animation.hs.ext_cps_{n}"]["timeline"]["0.0"]
+    check(tl == f"variable.hs_ext = {n}.0;", f"ext_cps_{n} sets the count ({tl})")
+check("animation.hs.ext_cps_41" not in ANIM and "animation.hs.ext_cps_40" in ANIM, "0-40: the same cap as the script")
+clicks = [1.0 + k / 12 for k in range(36)]
+for ext, want in ((12, 12), (0, None)):
+    e = make_env(); seen = []
+    e.run(f"variable.hs_ext = {ext}.0;")
+    for i in range(int(3.9 * 144)):
+        run_frames(e, 1, 1/144, half_restart(clicks))
+        if 2.5 < e.wt < 3.9: seen.append(e.vars["variable.hs_cps"])
+    avg = sum(seen) / len(seen)
+    if want: check(abs(avg - want) < 0.01, f"12 cps with the behavior pack sending 12 -> reads {avg:.1f} (the swing alone reads about 5)")
+    else: check(avg < 12, f"behavior pack sending 0 (or absent): the swing count is shown -> {avg:.1f}")
+
 # 6. digit rendering: exactly one glyph per slot, right-aligned numbers, no leading zeros
 for fps, cps in ((0, 0), (7, 3), (60, 8), (144, 12), (999, 20), (100, 10)):
     e = make_env()

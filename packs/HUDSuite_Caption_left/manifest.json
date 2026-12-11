@@ -1,0 +1,66 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "CAPTION LEFT - HUD Suite v3.7",
+    "uuid": "ad36a91a-2d04-42b1-a324-f61da715e3ae",
+    "version": [
+      3,
+      7,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      100
+    ],
+    "description": "Caption left for HUD Suite. Gear icon = pick the step. Put it above HUD Suite."
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "b97f6c87-ddf0-4315-bb65-17b4cb4df69e",
+      "version": [
+        3,
+        7,
+        0
+      ]
+    }
+  ],
+  "subpacks": [
+    {
+      "folder_name": "s0",
+      "name": "Caption left: 0%",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s1",
+      "name": "Caption left: 25%",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s2",
+      "name": "Caption left: 50%",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s3",
+      "name": "Caption left: 75%",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s4",
+      "name": "Caption left: 100%",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "default",
+      "name": "Caption left: Game default",
+      "memory_tier": 0
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "HUD Suite"
+    ]
+  }
+}

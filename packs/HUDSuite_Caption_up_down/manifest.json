@@ -1,0 +1,86 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "CAPTION UP/DOWN - HUD Suite v3.7",
+    "uuid": "b55d7221-717a-4f2a-8023-a9b87db4e4e0",
+    "version": [
+      3,
+      7,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      100
+    ],
+    "description": "Caption up/down for HUD Suite. Gear icon = pick the step. Put it above HUD Suite."
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "534a39f8-8042-4154-a28e-ecdf6503cb57",
+      "version": [
+        3,
+        7,
+        0
+      ]
+    }
+  ],
+  "subpacks": [
+    {
+      "folder_name": "s0",
+      "name": "Caption up/down: up 100",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s1",
+      "name": "Caption up/down: up 75",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s2",
+      "name": "Caption up/down: up 50",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s3",
+      "name": "Caption up/down: up 25",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s4",
+      "name": "Caption up/down: 0",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s5",
+      "name": "Caption up/down: down 25",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s6",
+      "name": "Caption up/down: down 50",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s7",
+      "name": "Caption up/down: down 75",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s8",
+      "name": "Caption up/down: down 100",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "default",
+      "name": "Caption up/down: Game default",
+      "memory_tier": 0
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "HUD Suite"
+    ]
+  }
+}

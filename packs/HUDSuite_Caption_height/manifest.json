@@ -1,0 +1,71 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "CAPTION HEIGHT - HUD Suite v3.7",
+    "uuid": "c014877c-76c1-4f6c-9e51-46d9663a2130",
+    "version": [
+      3,
+      7,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      100
+    ],
+    "description": "Caption height for HUD Suite. Gear icon = pick the step. Put it above HUD Suite."
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "979a7149-05e3-4f69-bdb1-2f9162d48f4a",
+      "version": [
+        3,
+        7,
+        0
+      ]
+    }
+  ],
+  "subpacks": [
+    {
+      "folder_name": "s0",
+      "name": "Caption height: 15% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s1",
+      "name": "Caption height: 20% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s2",
+      "name": "Caption height: 30% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s3",
+      "name": "Caption height: 40% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s4",
+      "name": "Caption height: 50% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "s5",
+      "name": "Caption height: 60% of the screen",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "default",
+      "name": "Caption height: Game default",
+      "memory_tier": 0
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "HUD Suite"
+    ]
+  }
+}

@@ -1,11 +1,11 @@
 {
   "format_version": 2,
   "header": {
-    "name": "HUD Suite Chat width v3.6",
+    "name": "CHAT WIDTH - HUD Suite v3.7",
     "uuid": "252c1800-1cc8-42ce-b41c-954bfe0db0ea",
     "version": [
       3,
-      6,
+      7,
       0
     ],
     "min_engine_version": [
@@ -21,7 +21,7 @@
       "uuid": "0831f4f4-0711-407f-b204-650f5a1d7828",
       "version": [
         3,
-        6,
+        7,
         0
       ]
     }

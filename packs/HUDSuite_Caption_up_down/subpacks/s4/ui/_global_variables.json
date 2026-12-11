@@ -1,0 +1,22 @@
+{
+ "$g_cap_y_px": [
+  0,
+  50.0
+ ],
+ "$g_cap_y_off": [
+  0,
+  0
+ ],
+ "$g_cap_box_anchor": "top_right",
+ "$hs_d_ky": 4,
+ "$hs_d_ky_0": false,
+ "$hs_d_ky_1": false,
+ "$hs_d_ky_2": false,
+ "$hs_d_ky_3": false,
+ "$hs_d_ky_4": true,
+ "$hs_d_ky_5": false,
+ "$hs_d_ky_6": false,
+ "$hs_d_ky_7": false,
+ "$hs_d_ky_8": false,
+ "$hs_n_ky": "Caption up/down: 0"
+}

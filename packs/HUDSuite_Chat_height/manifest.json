@@ -1,11 +1,11 @@
 {
   "format_version": 2,
   "header": {
-    "name": "HUD Suite Chat height v3.6",
+    "name": "CHAT HEIGHT - HUD Suite v3.7",
     "uuid": "6453d3e7-78a5-479a-8188-007b88054b9b",
     "version": [
       3,
-      6,
+      7,
       0
     ],
     "min_engine_version": [
@@ -21,7 +21,7 @@
       "uuid": "e2de82fa-f03d-4677-954a-29a76a921b5e",
       "version": [
         3,
-        6,
+        7,
         0
       ]
     }

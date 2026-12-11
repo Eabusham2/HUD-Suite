@@ -119,15 +119,15 @@ jobs:
           LAYOUTS=$(cd dist && ls *_layouts.mcaddon); LEGACY=$(cd dist && ls *_legacy.mcaddon)
           {
             echo "## Downloads"
-            echo "- **$MCADDON**: everything: HUD Suite, the 7 chat and captions setting packs and the optional CPS behavior pack. Minecraft 1.21.130 and newer."
+            echo "- **$MCADDON**: everything: HUD Suite, the 8 chat and caption setting packs and the optional CPS behavior pack. Minecraft 1.21.130 and newer."
             echo "- **$MCPACK**: HUD Suite alone (FPS + CPS counters, HUD Editor)."
-            echo "- **$LAYOUTS**: the 7 chat and captions setting packs alone (Chat right, Chat up/down, Chat width, Chat height, Captions left, Captions up/down, Captions width)."
-            echo "- **$LEGACY**: for Minecraft 1.21.100 - 1.21.120, with the 7 setting packs."
+            echo "- **$LAYOUTS**: the 8 chat and caption setting packs alone (CHAT RIGHT, CHAT UP/DOWN, CHAT WIDTH, CHAT HEIGHT, CAPTION LEFT, CAPTION UP/DOWN, CAPTION WIDTH, CAPTION HEIGHT)."
+            echo "- **$LEGACY**: for Minecraft 1.21.100 - 1.21.120, with the 8 setting packs."
             echo
             echo "## Install"
             echo "1. Open the file to import it."
-            echo "2. Settings → Global Resources: activate **HUD Suite** and the HUD Suite setting packs you want, above UI Utils / Déesse UI."
-            echo "3. FPS and CPS: HUD Suite → gear icon. Each chat and captions setting: its own pack → gear icon. Pause → HUD Editor previews them all."
+            echo "2. Settings → Global Resources: activate **HUD Suite** and the setting packs you want (CHAT RIGHT, CAPTION LEFT and so on), above UI Utils / Déesse UI."
+            echo "3. FPS and CPS: HUD Suite → gear icon. Each chat and caption setting: its own pack → gear icon. Pause → HUD Editor tries them all. Optional: add the HUD Suite - CPS behavior pack to a world so CPS counts every hit and block click."
             if [ -n "$EXTRA" ]; then echo; echo "## Notes"; printf '%s\n' "$EXTRA"; fi
             echo
             echo "Full feature list and saving instructions: see the [README](https://github.com/$GITHUB_REPOSITORY#readme)."
@@ -179,6 +179,6 @@ jobs:
           main=$(upload "$MCADDON" "$NAME" '{}')
           echo "Main file $main"
           upload "$MCPACK" "$NAME (HUD Suite only)" "{\"parentFileID\": $main}"
-          upload "$LAYOUTS" "$NAME (chat and captions settings only)" "{\"parentFileID\": $main}"
+          upload "$LAYOUTS" "$NAME (chat and caption settings only)" "{\"parentFileID\": $main}"
           upload "$LEGACY" "$NAME (1.21.100 - 1.21.120)" "{\"parentFileID\": $main}"
           echo "::notice::Uploaded $NAME to CurseForge project $CF_ID."

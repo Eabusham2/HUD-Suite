@@ -1,11 +1,11 @@
 {
   "format_version": 2,
   "header": {
-    "name": "HUD Suite v3.6 (1.21.100-1.21.120)",
+    "name": "HUD Suite v3.7 (1.21.100-1.21.120)",
     "uuid": "698f5261-781d-4920-bf0e-90f62ce606d1",
     "version": [
       3,
-      6,
+      7,
       0
     ],
     "min_engine_version": [
@@ -21,7 +21,7 @@
       "uuid": "b94f66dd-a04f-4d73-83ff-43ffaaf474de",
       "version": [
         3,
-        6,
+        7,
         0
       ]
     }

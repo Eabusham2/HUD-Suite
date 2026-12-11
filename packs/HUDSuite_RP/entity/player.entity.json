@@ -35,6 +35,8 @@
      "variable.hs_fps_t = 0.0;",
      "variable.hs_prev_at = 0.0;",
      "variable.hs_cps = 0.0;",
+     "variable.hs_cps_sw = 0.0;",
+     "variable.hs_ext = 0.0;",
      "variable.hs_c0 = -10.0;",
      "variable.hs_c1 = -10.0;",
      "variable.hs_c2 = -10.0;",
@@ -154,7 +156,8 @@
      "variable.hs_c2 = variable.hs_click ? variable.hs_c1 : variable.hs_c2;",
      "variable.hs_c1 = variable.hs_click ? variable.hs_c0 : variable.hs_c1;",
      "variable.hs_c0 = variable.hs_click ? query.life_time : variable.hs_c0;",
-     "variable.hs_cps = variable.hs_w ? (query.life_time - variable.hs_c0 < 1.0) + (query.life_time - variable.hs_c1 < 1.0) + (query.life_time - variable.hs_c2 < 1.0) + (query.life_time - variable.hs_c3 < 1.0) + (query.life_time - variable.hs_c4 < 1.0) + (query.life_time - variable.hs_c5 < 1.0) + (query.life_time - variable.hs_c6 < 1.0) + (query.life_time - variable.hs_c7 < 1.0) + (query.life_time - variable.hs_c8 < 1.0) + (query.life_time - variable.hs_c9 < 1.0) + (query.life_time - variable.hs_c10 < 1.0) + (query.life_time - variable.hs_c11 < 1.0) + (query.life_time - variable.hs_c12 < 1.0) + (query.life_time - variable.hs_c13 < 1.0) + (query.life_time - variable.hs_c14 < 1.0) + (query.life_time - variable.hs_c15 < 1.0) + (query.life_time - variable.hs_c16 < 1.0) + (query.life_time - variable.hs_c17 < 1.0) + (query.life_time - variable.hs_c18 < 1.0) + (query.life_time - variable.hs_c19 < 1.0) : variable.hs_cps;"
+     "variable.hs_cps_sw = variable.hs_w ? (query.life_time - variable.hs_c0 < 1.0) + (query.life_time - variable.hs_c1 < 1.0) + (query.life_time - variable.hs_c2 < 1.0) + (query.life_time - variable.hs_c3 < 1.0) + (query.life_time - variable.hs_c4 < 1.0) + (query.life_time - variable.hs_c5 < 1.0) + (query.life_time - variable.hs_c6 < 1.0) + (query.life_time - variable.hs_c7 < 1.0) + (query.life_time - variable.hs_c8 < 1.0) + (query.life_time - variable.hs_c9 < 1.0) + (query.life_time - variable.hs_c10 < 1.0) + (query.life_time - variable.hs_c11 < 1.0) + (query.life_time - variable.hs_c12 < 1.0) + (query.life_time - variable.hs_c13 < 1.0) + (query.life_time - variable.hs_c14 < 1.0) + (query.life_time - variable.hs_c15 < 1.0) + (query.life_time - variable.hs_c16 < 1.0) + (query.life_time - variable.hs_c17 < 1.0) + (query.life_time - variable.hs_c18 < 1.0) + (query.life_time - variable.hs_c19 < 1.0) : variable.hs_cps_sw;",
+     "variable.hs_cps = math.max(variable.hs_cps_sw, variable.hs_ext);"
     ],
     "animate": [
      "root",
