@@ -5,6 +5,8 @@ name: Release
 # Publishes a GitHub release tagged with the version in build.py (VER = [major, minor, patch]) only when
 # that version has not been released yet, so to ship a new release: bump VER, run build.py, commit to main.
 # Optional CurseForge upload: add the repo secret CURSEFORGE_TOKEN and the repo variable CURSEFORGE_ID.
+# To put the 1.21.100 - 1.21.120 .mcaddon under a CurseForge file already uploaded, run the workflow with
+# cf_parent_file set to that file's ID.
 
 on:
   push:
@@ -32,6 +34,10 @@ on:
         description: "Build and test only (files go to the run's artifacts, no release)"
         type: boolean
         default: false
+      cf_parent_file:
+        description: "CurseForge only: file ID to put the 1.21.100 - 1.21.120 .mcaddon under as an additional file (no GitHub release)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -85,7 +91,7 @@ jobs:
 
       - name: Publish release
         id: release
-        if: ${{ !inputs.dry_run }}
+        if: ${{ !inputs.dry_run && !inputs.cf_parent_file }}
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.ver.outputs.tag }}
@@ -172,5 +178,25 @@ jobs:
           }
           main=$(upload "$MCADDON" "$NAME" '{}')
           echo "Main file $main"
-          upload "$LEGACY" "$NAME (1.21.100 - 1.21.120)" "{\"parentFileID\": $main}"
+          upload "$LEGACY" "$NAME for Minecraft 1.21.100 - 1.21.120" "{\"parentFileID\": $main}"
           echo "::notice::Uploaded $NAME to CurseForge project $CF_ID."
+
+      - name: Add the 1.21.100 - 1.21.120 file to a CurseForge file
+        if: ${{ inputs.cf_parent_file && !inputs.dry_run }}
+        env:
+          CF_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          CF_ID: ${{ vars.CURSEFORGE_ID }}
+          PARENT: ${{ inputs.cf_parent_file }}
+          NAME: ${{ steps.ver.outputs.name }}
+        run: |
+          set -euo pipefail
+          [ -n "$CF_TOKEN" ] || { echo "::error::Add the repo secret CURSEFORGE_TOKEN first."; exit 1; }
+          [ -n "$CF_ID" ] || { echo "::error::Add the repo variable CURSEFORGE_ID first."; exit 1; }
+          [[ "$PARENT" =~ ^[0-9]+$ ]] || { echo "::error::cf_parent_file must be a number (the ID in the CurseForge file's URL)."; exit 1; }
+          LEGACY=$(cd dist && ls *_legacy.mcaddon)
+          printf 'Same as %s for Minecraft 1.21.100 - 1.21.120.\n' "$NAME" > cf_notes.md
+          jq -n --rawfile log cf_notes.md --arg name "$NAME for Minecraft 1.21.100 - 1.21.120" --argjson parent "$PARENT" \
+            '{changelog: $log, changelogType: "markdown", displayName: $name, releaseType: "release", parentFileID: $parent}' > meta.json
+          id=$(curl -fsS -H "X-Api-Token: $CF_TOKEN" -F "metadata=<meta.json" -F "file=@dist/$LEGACY" \
+            "https://minecraft-bedrock.curseforge.com/api/projects/$CF_ID/upload-file" | jq -r .id)
+          echo "::notice::Uploaded $LEGACY to CurseForge as file $id under file $PARENT."
